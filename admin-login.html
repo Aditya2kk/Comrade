@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-tone="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Sign In — Comrade</title>
+  <link rel="icon" href="assets/comrade-mark.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="auth-animated.css?v=10">
+</head>
+<body class="auth-gate-body">
+
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-arc bg-arc-1"></div>
+    <div class="bg-arc bg-arc-2"></div>
+  </div>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+  <div class="theme-canvas-shell">
+    <div class="canvas-pine-stripes" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <header class="proper-navbar">
+      <div class="navbar-inner">
+        <a href="index.html" class="nav-brand" title="Back to Home">
+          <img src="assets/comrade-mark.png" alt="Comrade Logo" class="brand-logo-img">
+          <span>COM<span class="nav-brand-accent">RADE</span></span>
+        </a>
+      </div>
+    </header>
+
+    <main class="gate-main">
+      <!-- Starts on Admin side; clicking curtain button slides smoothly to Student -->
+      <div class="portal-stage is-admin" id="portal-stage" data-initial-role="admin">
+
+        <!-- LEFT PANE: STUDENT PORTAL -->
+        <section class="portal-pane pane-student">
+          <div class="pane-eyebrow">Student Portal</div>
+          <h2 class="pane-heading">Student Sign In</h2>
+
+          <div class="sub-tabs" role="tablist">
+            <button type="button" class="sub-tab active" data-student-tab="signin">Sign In</button>
+            <button type="button" class="sub-tab" data-student-tab="signup">Create Account</button>
+          </div>
+
+          <div class="gate-error" id="student-error" role="alert"></div>
+
+          <form id="user-signin-form" class="gate-form">
+            <div class="field-wrap">
+              <label for="signin-email">Student Email</label>
+              <div class="field-input-box">
+                <input type="email" class="gate-input" id="signin-email" placeholder="aditya@student.dev" required autocomplete="email">
+                <span class="field-focus-line"></span>
+              </div>
+            </div>
+
+            <div class="field-wrap">
+              <label for="signin-password">Password</label>
+              <div class="field-input-box">
+                <input type="password" class="gate-input" id="signin-password" placeholder="Enter your password" required autocomplete="current-password">
+                <button type="button" class="btn-eye" data-toggle-pass="signin-password">Show</button>
+                <span class="field-focus-line"></span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-gate-submit">Sign In to Workspace →</button>
+
+            <div class="demo-box">
+              <div class="demo-box-row">
+                <span>Demo student</span>
+                <code>aditya@student.dev / student123</code>
+              </div>
+              <button type="button" class="btn-demo-fill" id="btn-fill-demo-user">Fill demo student credentials</button>
+            </div>
+          </form>
+
+          <form id="user-signup-form" class="gate-form hidden-form">
+            <div class="field-wrap">
+              <label for="signup-name">Full Name</label>
+              <div class="field-input-box">
+                <input type="text" class="gate-input" id="signup-name" placeholder="e.g. Aditya Sharma" required>
+                <span class="field-focus-line"></span>
+              </div>
+            </div>
+
+            <div class="field-wrap">
+              <label for="signup-email">Email</label>
+              <div class="field-input-box">
+                <input type="email" class="gate-input" id="signup-email" placeholder="you@student.dev" required>
+                <span class="field-focus-line"></span>
+              </div>
+            </div>
+
+            <div class="field-wrap">
+              <label for="signup-track">Primary Learning Goal</label>
+              <select class="gate-input" id="signup-track">
+                <option value="Full-Stack Development">Full-Stack Web Development</option>
+                <option value="DSA & Problem Solving">Data Structures &amp; Algorithms</option>
+                <option value="Machine Learning">Machine Learning &amp; Python</option>
+                <option value="Placement Preparation">Campus Placement Prep</option>
+              </select>
+            </div>
+
+            <div class="field-wrap">
+              <label for="signup-password">Password</label>
+              <div class="field-input-box">
+                <input type="password" class="gate-input" id="signup-password" placeholder="At least 4 characters" required minlength="4">
+                <button type="button" class="btn-eye" data-toggle-pass="signup-password">Show</button>
+                <span class="field-focus-line"></span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-gate-submit">Create Student Account →</button>
+          </form>
+        </section>
+
+        <!-- RIGHT PANE: ADMIN PORTAL -->
+        <section class="portal-pane pane-admin">
+          <div class="pane-eyebrow">Restricted Portal</div>
+          <h1 class="pane-heading">Admin Sign In</h1>
+
+          <div class="gate-error" id="admin-error" role="alert"></div>
+
+          <form id="admin-signin-form" class="gate-form">
+            <div class="field-wrap">
+              <label for="admin-email">Administrator Email</label>
+              <div class="field-input-box">
+                <input type="email" class="gate-input" id="admin-email" placeholder="admin@comrade.ai" required autocomplete="username">
+                <span class="field-focus-line"></span>
+              </div>
+            </div>
+
+            <div class="field-wrap">
+              <label for="admin-password">Password</label>
+              <div class="field-input-box">
+                <input type="password" class="gate-input" id="admin-password" placeholder="Enter admin password" required autocomplete="current-password">
+                <button type="button" class="btn-eye" data-toggle-pass="admin-password">Show</button>
+                <span class="field-focus-line"></span>
+              </div>
+            </div>
+
+            <div class="field-wrap">
+              <label for="admin-code">Admin Access Key</label>
+              <div class="field-input-box">
+                <input type="text" class="gate-input" id="admin-code" placeholder="COMRADE-ADMIN" required>
+                <span class="field-focus-line"></span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-gate-submit admin-btn">Open Admin Console →</button>
+
+            <div class="demo-box">
+              <div class="demo-box-row">
+                <span>Demo admin</span>
+                <code>admin@comrade.ai / admin123</code>
+              </div>
+              <div class="demo-box-row">
+                <span>Access key</span>
+                <code>COMRADE-ADMIN</code>
+              </div>
+              <button type="button" class="btn-demo-fill" id="btn-fill-demo-admin">Fill demo admin credentials</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ANIMATED SLIDING FOREST PINE CURTAIN -->
+        <aside class="portal-curtain" id="portal-curtain">
+          <canvas class="curtain-neural-canvas" id="curtain-neural-canvas" aria-hidden="true"></canvas>
+          <div class="curtain-stripes" aria-hidden="true"><span></span><span></span><span></span></div>
+
+          <div class="curtain-top">
+            <div class="curtain-kicker" id="curtain-kicker">Restricted Access</div>
+            <h2 class="curtain-title" id="curtain-title">Administrator <span>Portal</span></h2>
+            <p class="curtain-desc" id="curtain-desc">
+              Authorized personnel only. Sign in with your administrator credentials and access key.
+            </p>
+          </div>
+
+          <div class="curtain-visual-stage" aria-hidden="true">
+            <div class="sat-chip sat-chip-1"><span class="sat-dot"></span><span id="sat-label-1">AI Roadmap</span></div>
+            <div class="sat-chip sat-chip-2"><span class="sat-dot"></span><span id="sat-label-2">Voice Mentor</span></div>
+            <div class="sat-chip sat-chip-3"><span class="sat-dot"></span><span id="sat-label-3">Streak Guard</span></div>
+
+            <div class="orbital-core">
+              <div class="orbital-pulse-halo"></div>
+              <div class="orbital-ring orbital-ring-outer"></div>
+              <div class="orbital-ring orbital-ring-mid"></div>
+              <div class="orbital-emblem">
+                <img src="assets/comrade-mark.png" alt="Comrade Emblem">
+              </div>
+            </div>
+          </div>
+
+          <div class="curtain-bottom">
+            <button type="button" class="btn-curtain-switch" id="btn-curtain-switch">← Student Login</button>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+
+  <div class="success-overlay" id="success-overlay" aria-live="polite">
+    <div class="success-card">
+      <div class="success-check">✓</div>
+      <div class="success-title" id="success-title">Admin Verified</div>
+      <div class="success-sub" id="success-sub">Opening Admin Console…</div>
+    </div>
+  </div>
+
+  <script src="auth.js?v=9"></script>
+  <script src="auth-animated.js?v=10"></script>
+</body>
+</html>
