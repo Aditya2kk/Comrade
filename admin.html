@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en" data-tone="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Console — Comrade</title>
+  <link rel="icon" href="assets/comrade-mark.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('comrade_mode') || 'day';
+        var isNight = mode === 'night';
+        document.documentElement.style.setProperty('--bg', isNight ? '#0a1511' : '#f6ede4');
+        document.documentElement.setAttribute('data-tone', isNight ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-layout topnav-layout">
+
+    <!-- Admin top navigation -->
+    <header class="app-navbar">
+      <div class="app-navbar-inner">
+        <div class="app-nav-left">
+          <a href="admin.html" class="app-brand">
+            <span class="app-logo-badge"><img src="assets/comrade-mark.png" alt="Comrade Logo"></span>
+            <span>COM<span class="brand-accent">RADE</span></span>
+          </a>
+          <span class="plan-pill">ADMIN</span>
+        </div>
+
+        <nav class="app-nav-links" id="app-sidebar" aria-label="Admin Navigation">
+          <button class="nav-item active" data-admin-view="admin-overview">
+            <span class="nav-label">Home</span>
+            <span class="nav-badge" id="admin-nav-total">5</span>
+          </button>
+          <button class="nav-item" data-admin-view="admin-escalations">
+            <span class="nav-label">Escalations</span>
+            <span class="nav-badge" id="admin-nav-atrisk">3</span>
+          </button>
+          <button class="nav-item" data-admin-view="admin-rules">
+            <span class="nav-label">Rules &amp; Plans</span>
+          </button>
+          <button class="nav-item" data-admin-view="admin-contact">
+            <span class="nav-label">Contact &amp; Desk</span>
+          </button>
+        </nav>
+
+        <div class="app-nav-right">
+          <a href="login.html" class="btn-header-call" style="text-decoration:none;">Student Portal</a>
+
+          <button type="button" class="btn-mode-toggle" id="btn-mode-toggle" title="Switch Day / Night Mode" aria-label="Toggle Day and Night Mode">
+            <span class="mode-icon" id="mode-toggle-icon">☾</span>
+            <span class="mode-label" id="mode-toggle-label">Night</span>
+          </button>
+
+          <button class="btn-nav-signout" id="btn-header-signout">Sign out</button>
+          <button class="btn-mobile-menu" id="btn-mobile-menu" aria-label="Open menu">☰</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin Context Utility Strip -->
+    <div class="app-subbar">
+      <div class="app-subbar-inner">
+        <div class="subbar-left">
+          <div class="subbar-goal-chip" style="cursor:default;">
+            <strong id="admin-name-display">Administrator</strong>
+            <span id="admin-email-display">admin@comrade.ai</span>
+          </div>
+          <span class="subbar-divider">·</span>
+          <span class="breadcrumb-current" id="admin-view-title">Learners</span>
+        </div>
+
+        <div class="subbar-right">
+          <span class="date-badge" id="admin-date-string"></span>
+          <button class="btn-text" id="btn-admin-signout">Switch Account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Main Canvas -->
+    <main class="main-canvas">
+      <div class="views-container">
+
+        <!-- VIEW 1: LEARNERS -->
+        <section class="view-section active" id="admin-overview">
+          <div class="page-head with-actions">
+            <div>
+              <p class="eyebrow">Admin console</p>
+              <h1 class="view-heading">Learner cohort</h1>
+              <p class="view-subheading">Monitor discipline across students, intervene early when streaks break, and manage subscription plans.</p>
+            </div>
+            <button class="btn-secondary-sm" id="btn-admin-export">Export cohort JSON</button>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="stat-tile">
+              <span class="stat-tile-label">Total learners</span>
+              <div class="stat-tile-val" id="kpi-total-users">0</div>
+              <div class="stat-tile-desc">registered accounts</div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-tile-label">At-risk learners</span>
+              <div class="stat-tile-val bad-text" id="kpi-at-risk">0</div>
+              <div class="stat-tile-desc">missed 2+ days</div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-tile-label">Average discipline</span>
+              <div class="stat-tile-val good-text" id="kpi-avg-disc">0%</div>
+              <div class="stat-tile-desc">across active cohort</div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-tile-label">Pro subscribers</span>
+              <div class="stat-tile-val accent-text" id="kpi-pro-count">0</div>
+              <div class="stat-tile-desc">₹299 / month tier</div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="tasks-panel-top">
+              <div class="tasks-title-group">
+                <h2 class="card-title">Students directory</h2>
+                <span class="fraction-pill" id="admin-table-count">0 shown</span>
+              </div>
+              <div class="tasks-controls-right">
+                <input type="text" class="task-input-field" id="admin-search-input" placeholder="Search by name or track…" style="min-width:190px;padding:6px 10px;">
+                <div class="filter-tabs" id="admin-filter-tabs">
+                  <button class="filter-tab active" data-afilter="all">All</button>
+                  <button class="filter-tab" data-afilter="risk">At risk</button>
+                  <button class="filter-tab" data-afilter="pro">Pro</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Learner</th>
+                    <th>Track</th>
+                    <th>Streak</th>
+                    <th>Discipline</th>
+                    <th>Missed</th>
+                    <th>Plan</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: ESCALATIONS & CALL LOGS -->
+        <section class="view-section" id="admin-escalations">
+          <div class="page-head">
+            <p class="eyebrow">Interventions</p>
+            <h1 class="view-heading">Escalation queue &amp; calls</h1>
+            <p class="view-subheading">Students who triggered Day 2 voice calls, Day 3 warnings, or Day 5 accountability partner alerts.</p>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-header-row">
+              <h2 class="card-title">Active escalations</h2>
+              <span class="fraction-pill" id="admin-esc-count">0 active</span>
+            </div>
+            <div class="log-feed" id="admin-escalation-list"></div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-header-row">
+              <h2 class="card-title">AI voice call log</h2>
+              <span class="fraction-pill" id="admin-call-count">0 calls</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Time</th><th>Reason</th><th>Summary</th><th>Action</th></tr>
+                </thead>
+                <tbody id="admin-call-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: RULES & PLANS -->
+        <section class="view-section" id="admin-rules">
+          <div class="page-head">
+            <p class="eyebrow">Configuration</p>
+            <h1 class="view-heading">Escalation rules &amp; pricing</h1>
+            <p class="view-subheading">Platform-wide thresholds defined in the Comrade architecture roadmap.</p>
+          </div>
+
+          <div class="surface-card">
+            <h2 class="card-title spaced">Automated decision rules</h2>
+            <ol class="escalation-ladder">
+              <li class="ladder-step">
+                <div class="ladder-badge">Day 1</div>
+                <div class="ladder-content">
+                  <div class="ladder-title">Reminder notification</div>
+                  <div class="ladder-desc">Firebase push notification highlighting the shortest pending task.</div>
+                </div>
+                <span class="ladder-status">Active</span>
+              </li>
+              <li class="ladder-step">
+                <div class="ladder-badge">Day 2</div>
+                <div class="ladder-content">
+                  <div class="ladder-title">AI voice intervention call</div>
+                  <div class="ladder-desc">Whisper STT → AI Reasoning → ElevenLabs TTS via Twilio.</div>
+                </div>
+                <span class="ladder-status">Active</span>
+              </li>
+              <li class="ladder-step">
+                <div class="ladder-badge">Day 3</div>
+                <div class="ladder-content">
+                  <div class="ladder-title">Warning + adaptive load drop</div>
+                  <div class="ladder-desc">Automatically scales daily workload from 3 tasks down to 1 core recovery task.</div>
+                </div>
+                <span class="ladder-status">Active</span>
+              </li>
+              <li class="ladder-step">
+                <div class="ladder-badge">Day 5</div>
+                <div class="ladder-content">
+                  <div class="ladder-title">Accountability partner escalation</div>
+                  <div class="ladder-desc">Dispatches email / WhatsApp summary to the registered parent, mentor, or friend.</div>
+                </div>
+                <span class="ladder-status">Active</span>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- VIEW 4: ADMIN CONTACT & MENTOR DESK -->
+        <section class="view-section" id="admin-contact">
+          <div class="page-head">
+            <p class="eyebrow">Contact &amp; Mentor Desk</p>
+            <h1 class="view-heading">Broadcast &amp; support inbox</h1>
+            <p class="view-subheading">Send an announcement to active learners or review mentor desk contact details.</p>
+          </div>
+
+          <div class="contact-layout-grid">
+            <div class="surface-card">
+              <h2 class="card-title spaced">Send Cohort Broadcast</h2>
+              <form id="admin-broadcast-form" class="stacked-form">
+                <div class="form-group-item">
+                  <label for="admin-bc-audience">Audience</label>
+                  <select class="modal-select" id="admin-bc-audience">
+                    <option value="All Learners">All Registered Learners</option>
+                    <option value="At-Risk Students">At-Risk Students (2+ missed days)</option>
+                    <option value="Pro Subscribers">Pro Subscribers</option>
+                  </select>
+                </div>
+                <div class="form-group-item">
+                  <label for="admin-bc-msg">Message</label>
+                  <textarea class="modal-input contact-textarea" id="admin-bc-msg" rows="4" placeholder="Write a motivational check-in or cohort announcement…" required></textarea>
+                </div>
+                <div class="form-actions" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                  <button type="submit" class="btn-primary-sm">Dispatch Broadcast →</button>
+                  <span class="card-subtitle">Shown in students' Notifications bell</span>
+                </div>
+              </form>
+              <div class="log-feed" id="admin-bc-log" style="margin-top:14px;"></div>
+            </div>
+
+            <div class="surface-card about-pine-card">
+              <h2 class="card-title spaced-sm">Admin Operations Contact</h2>
+              <div class="contact-info-list">
+                <div><span>System Admin</span><strong>admin@comrade.ai</strong></div>
+                <div><span>Escalation Webhook</span><strong>Twilio · Active</strong></div>
+                <div><span>Support SLA</span><strong>&lt; 2 hrs priority</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="auth.js?v=9"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // Guard: only admins allowed on this page
+      const session = ComradeAuth.requireRole('admin', 'admin-login.html');
+      if (!session) return;
+
+      let activeFilter = 'all';
+      let searchQuery = '';
+
+      function escapeHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>'"]/g, c => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        }[c]));
+      }
+
+      function toast(title, msg, type = 'info') {
+        const box = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = `toast-item ${type}`;
+        el.innerHTML = `<div class="toast-title">${escapeHtml(title)}</div><div>${escapeHtml(msg)}</div>`;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3800);
+      }
+
+      function getCallLogs() {
+        try {
+          const st = JSON.parse(localStorage.getItem('comrade_os_v2_state') || 'null');
+          if (st && Array.isArray(st.callLogs)) return st.callLogs;
+        } catch (_) {}
+        return [
+          { call_time: 'Nov 28, 08:30 PM', call_reason: 'Missed 2 days', conversation_summary: 'Aditya reported exam overload; plan reduced to 1 task.', action_taken: 'Recovery mode' }
+        ];
+      }
+
+      function saveCallLog(entry) {
+        try {
+          const st = JSON.parse(localStorage.getItem('comrade_os_v2_state') || '{}');
+          if (!Array.isArray(st.callLogs)) st.callLogs = getCallLogs();
+          st.callLogs.unshift(entry);
+          localStorage.setItem('comrade_os_v2_state', JSON.stringify(st));
+        } catch (_) {}
+      }
+
+      function renderAdmin() {
+        const users = ComradeAuth.getUsers();
+        const atRisk = users.filter(u => (u.missedDays || 0) >= 2);
+        const proCount = users.filter(u => u.plan === 'Pro').length;
+        const avgDisc = users.length
+          ? Math.round(users.reduce((sum, u) => sum + (u.discipline || 0), 0) / users.length)
+          : 0;
+
+        document.getElementById('kpi-total-users').textContent = users.length;
+        document.getElementById('kpi-at-risk').textContent = atRisk.length;
+        document.getElementById('kpi-avg-disc').textContent = `${avgDisc}%`;
+        document.getElementById('kpi-pro-count').textContent = proCount;
+        document.getElementById('admin-nav-total').textContent = users.length;
+        document.getElementById('admin-nav-atrisk').textContent = atRisk.length;
+
+        const filtered = users.filter(u => {
+          if (activeFilter === 'risk' && (u.missedDays || 0) < 2) return false;
+          if (activeFilter === 'pro' && u.plan !== 'Pro') return false;
+          if (searchQuery) {
+            const hay = `${u.name} ${u.email} ${u.track}`.toLowerCase();
+            if (!hay.includes(searchQuery)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('admin-table-count').textContent = `${filtered.length} shown`;
+        const tbody = document.getElementById('admin-users-tbody');
+        tbody.innerHTML = '';
+
+        filtered.forEach(u => {
+          const tr = document.createElement('tr');
+          const riskCls = u.missedDays >= 5 ? 'rose' : u.missedDays >= 2 ? 'amber' : 'emerald';
+          tr.innerHTML = `
+            <td>
+              <strong style="font-weight:500;color:var(--ink);display:block;">${escapeHtml(u.name)}</strong>
+              <span style="font-size:12px;color:var(--ink-3);">${escapeHtml(u.email)}</span>
+            </td>
+            <td>${escapeHtml(u.track)}</td>
+            <td style="font-family:var(--mono);">${u.streak}d</td>
+            <td style="font-family:var(--mono);">${u.discipline}%</td>
+            <td><span class="badge-inline ${riskCls}">${u.missedDays === 0 ? 'Active' : u.missedDays + 'd missed'}</span></td>
+            <td><span class="badge-inline">${escapeHtml(u.plan)}</span></td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-task-action" data-act="call">Call</button>
+                <button class="btn-task-action" data-act="plan">${u.plan === 'Pro' ? 'Set Free' : 'Set Pro'}</button>
+                ${u.missedDays > 0 ? `<button class="btn-task-action" data-act="reset">Clear gap</button>` : ''}
+              </div>
+            </td>
+          `;
+
+          tr.querySelector('[data-act="call"]').addEventListener('click', () => {
+            saveCallLog({
+              call_time: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+              call_reason: `Admin triggered (${u.name})`,
+              conversation_summary: `Manual AI mentor voice check-in dispatched to ${u.name} (${u.missedDays}d gap).`,
+              action_taken: 'Check-in queued'
+            });
+            toast('AI call dispatched', `Queued mentor check-in for ${u.name}.`, 'success');
+            renderAdmin();
+          });
+
+          tr.querySelector('[data-act="plan"]').addEventListener('click', () => {
+            const all = ComradeAuth.getUsers();
+            const target = all.find(x => x.id === u.id);
+            if (target) {
+              target.plan = target.plan === 'Pro' ? 'Free' : 'Pro';
+              ComradeAuth.saveUsers(all);
+              toast('Plan updated', `${target.name} switched to ${target.plan}.`, 'info');
+              renderAdmin();
+            }
+          });
+
+          const resetBtn = tr.querySelector('[data-act="reset"]');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+              const all = ComradeAuth.getUsers();
+              const target = all.find(x => x.id === u.id);
+              if (target) {
+                target.missedDays = 0;
+                target.streak = Math.max(1, target.streak);
+                target.discipline = Math.min(100, (target.discipline || 60) + 12);
+                ComradeAuth.saveUsers(all);
+                toast('Gap cleared', `${target.name} marked active again.`, 'success');
+                renderAdmin();
+              }
+            });
+          }
+
+          tbody.appendChild(tr);
+        });
+
+        // Escalation queue
+        document.getElementById('admin-esc-count').textContent = `${atRisk.length} active`;
+        const escList = document.getElementById('admin-escalation-list');
+        if (atRisk.length === 0) {
+          escList.innerHTML = `<div class="log-item"><span class="log-item-text">All learners are active — no pending escalations.</span></div>`;
+        } else {
+          escList.innerHTML = atRisk.map(u => `
+            <div class="log-item">
+              <span class="log-item-text">
+                <strong style="color:var(--ink);font-weight:500;">${escapeHtml(u.name)}</strong> — ${u.missedDays} days missed (${escapeHtml(u.track)}).
+                Partner: ${escapeHtml(u.partner || 'Unassigned')}.
+              </span>
+              <span class="badge-inline ${u.missedDays >= 5 ? 'rose' : 'amber'}">${u.missedDays >= 5 ? 'Day 5 · Partner Alert' : u.missedDays >= 3 ? 'Day 3 · Recovery' : 'Day 2 · Voice Call'}</span>
+            </div>
+          `).join('');
+        }
+
+        // Call logs
+        const calls = getCallLogs();
+        document.getElementById('admin-call-count').textContent = `${calls.length} calls`;
+        document.getElementById('admin-call-tbody').innerHTML = calls.map(c => `
+          <tr>
+            <td style="font-family:var(--mono);white-space:nowrap;">${escapeHtml(c.call_time)}</td>
+            <td><span class="badge-inline amber">${escapeHtml(c.call_reason)}</span></td>
+            <td>${escapeHtml(c.conversation_summary)}</td>
+            <td><span class="badge-inline emerald">${escapeHtml(c.action_taken)}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        ComradeAuth.initDayNightToggle();
+        document.getElementById('admin-name-display').textContent = session.name || 'Administrator';
+        document.getElementById('admin-email-display').textContent = session.email || 'admin@comrade.ai';
+        document.getElementById('admin-date-string').textContent = new Date().toLocaleDateString('en-US', {
+          weekday: 'short', month: 'short', day: 'numeric'
+        });
+
+        const viewNames = {
+          'admin-overview': 'Home · Learners',
+          'admin-escalations': 'Escalations & Calls',
+          'admin-rules': 'Rules & Plans',
+          'admin-contact': 'Contact & Desk'
+        };
+
+        const BROADCAST_KEY = 'comrade_broadcasts_v1';
+
+        function loadBroadcasts() {
+          try {
+            const raw = localStorage.getItem(BROADCAST_KEY);
+            return raw ? JSON.parse(raw) : [];
+          } catch (_) {
+            return [];
+          }
+        }
+
+        function renderBroadcastLog() {
+          const log = document.getElementById('admin-bc-log');
+          if (!log) return;
+          const items = loadBroadcasts();
+          if (items.length === 0) {
+            log.innerHTML = '<div class="log-item"><span class="log-item-text" style="color:var(--ink-3);">No broadcasts sent yet. Announcements you send appear in students\' Notifications bell.</span></div>';
+            return;
+          }
+          log.innerHTML = items.map(b => `
+            <div class="log-item">
+              <span class="log-item-text"><strong>${escapeHtml(b.audience)}:</strong> ${escapeHtml(b.message)}</span>
+              <span class="log-item-time">${escapeHtml(b.time)}</span>
+            </div>
+          `).join('');
+        }
+
+        renderBroadcastLog();
+
+        document.getElementById('admin-broadcast-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const aud = document.getElementById('admin-bc-audience').value;
+          const msg = document.getElementById('admin-bc-msg').value.trim();
+          if (!msg) return;
+          const items = loadBroadcasts();
+          items.unshift({
+            id: 'bc_' + Date.now(),
+            audience: aud,
+            message: msg,
+            sender: session.name || 'Comrade Admin',
+            time: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+          });
+          if (items.length > 25) items.pop();
+          try { localStorage.setItem(BROADCAST_KEY, JSON.stringify(items)); } catch (_) {}
+          renderBroadcastLog();
+          document.getElementById('admin-bc-msg').value = '';
+          toast('Broadcast Sent', `Delivered announcement to ${aud}. Students will see it in their Notifications bell.`, 'success');
+        });
+
+        document.querySelectorAll('[data-admin-view]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-admin-view');
+            document.querySelectorAll('[data-admin-view]').forEach(b => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === target));
+            document.getElementById('admin-view-title').textContent = viewNames[target] || 'Admin';
+            document.getElementById('app-sidebar').classList.remove('open');
+            document.getElementById('sidebar-backdrop').classList.remove('open');
+          });
+        });
+
+        document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+          document.getElementById('app-sidebar').classList.toggle('open');
+          document.getElementById('sidebar-backdrop').classList.toggle('open');
+        });
+        document.getElementById('sidebar-backdrop').addEventListener('click', () => {
+          document.getElementById('app-sidebar').classList.remove('open');
+          document.getElementById('sidebar-backdrop').classList.remove('open');
+        });
+
+        document.getElementById('admin-search-input').addEventListener('input', (e) => {
+          searchQuery = e.target.value.trim().toLowerCase();
+          renderAdmin();
+        });
+
+        document.querySelectorAll('#admin-filter-tabs .filter-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('#admin-filter-tabs .filter-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeFilter = tab.getAttribute('data-afilter');
+            renderAdmin();
+          });
+        });
+
+        document.getElementById('btn-admin-export').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(ComradeAuth.getUsers(), null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'comrade-cohort-report.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          toast('Exported', 'Downloaded cohort JSON report.', 'success');
+        });
+
+        const doSignOut = () => ComradeAuth.signOut('admin-login.html');
+        document.getElementById('btn-admin-signout').addEventListener('click', doSignOut);
+        document.getElementById('btn-header-signout').addEventListener('click', doSignOut);
+
+        renderAdmin();
+      });
+    })();
+  </script>
+</body>
+</html>
