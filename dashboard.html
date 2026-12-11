@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en" data-tone="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comrade — study mentor</title>
+  <meta name="description" content="A study mentor that plans your roadmap, keeps track of your consistency, and steps in when you start slipping.">
+  <link rel="icon" href="assets/comrade-mark.png" type="image/png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Apply saved Day/Night mode & enforce student login before first paint -->
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('comrade_mode') || 'day';
+        var isNight = mode === 'night';
+        document.documentElement.style.setProperty('--bg', isNight ? '#0a1511' : '#f6ede4');
+        document.documentElement.setAttribute('data-tone', isNight ? 'dark' : 'light');
+        var sess = JSON.parse(localStorage.getItem('comrade_session') || 'null');
+        if (!sess || sess.role !== 'user') {
+          window.location.replace('login.html');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css?v=16">
+</head>
+<body>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-layout topnav-layout">
+
+    <!-- Top navigation bar -->
+    <header class="app-navbar">
+      <div class="app-navbar-inner">
+        <div class="app-nav-left">
+          <a href="#" class="app-brand" id="brand-home-link" data-view-jump="view-home" title="Comrade Home">
+            <span class="app-logo-badge"><img src="assets/comrade-mark.png" alt="Comrade Logo"></span>
+            <span>COM<span class="brand-accent">RADE</span></span>
+          </a>
+          <span class="plan-pill" id="sidebar-plan-pill" title="Current plan">PRO</span>
+        </div>
+
+        <nav class="app-nav-links" id="app-sidebar" aria-label="Main Workspace Navigation">
+          <button class="nav-item active" data-view="view-home" id="nav-home">
+            <span class="nav-label">Home</span>
+          </button>
+
+          <!-- Interactive Workspace Mega-Dropdown -->
+          <div class="nav-dropdown" id="workspace-dropdown">
+            <button type="button" class="nav-item nav-dropdown-trigger" id="btn-workspace-dropdown" aria-expanded="false">
+              <span class="nav-label">Workspace</span>
+              <span class="nav-caret">▾</span>
+            </button>
+            <div class="nav-mega-menu" id="workspace-mega-menu">
+              <div class="mega-menu-head">
+                <span>AI Mentor Workspace Modules</span>
+                <span class="mega-menu-hint">Pick any tool</span>
+              </div>
+              <div class="mega-menu-grid">
+                <button class="nav-item mega-item" data-view="view-today" id="nav-today">
+                  <div class="mega-item-top">
+                    <strong>Today's Focus</strong>
+                    <span class="nav-badge" id="nav-pending-badge">2</span>
+                  </div>
+                  <span>Daily tasks, mood check-in &amp; streak</span>
+                </button>
+                <button class="nav-item mega-item" data-view="view-roadmap" id="nav-roadmap">
+                  <div class="mega-item-top">
+                    <strong>Adaptive Roadmap</strong>
+                    <span class="nav-pill-tag" id="nav-adaptive-tag">Balanced</span>
+                  </div>
+                  <span>Month-by-month milestones &amp; load control</span>
+                </button>
+                <button class="nav-item mega-item" data-view="view-feasibility" id="nav-feasibility">
+                  <div class="mega-item-top">
+                    <strong>Goal Feasibility</strong>
+                  </div>
+                  <span>Check realism before burning out</span>
+                </button>
+                <button class="nav-item mega-item" data-view="view-behavior" id="nav-behavior">
+                  <div class="mega-item-top">
+                    <strong>Behaviour Engine</strong>
+                    <span class="nav-status-dot healthy" id="nav-behavior-dot"></span>
+                  </div>
+                  <span>Day 1→5 auto-escalation simulator</span>
+                </button>
+                <button class="nav-item mega-item" data-view="view-voice" id="nav-voice">
+                  <div class="mega-item-top">
+                    <strong>Calls &amp; Accountability</strong>
+                  </div>
+                  <span>Call language, parent opt-in &amp; history</span>
+                </button>
+                <button class="nav-item mega-item" data-view="view-future" id="nav-future">
+                  <div class="mega-item-top">
+                    <strong>Future Self Sim</strong>
+                  </div>
+                  <span>Project readiness, ETA &amp; salary band</span>
+                </button>
+                <button class="nav-item mega-item" data-view="view-analytics" id="nav-analytics">
+                  <div class="mega-item-top">
+                    <strong>Progress &amp; Stats</strong>
+                  </div>
+                  <span>Study hours chart &amp; discipline score</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button class="nav-item" data-view="view-plans" id="nav-plans">
+            <span class="nav-label">Plans</span>
+          </button>
+
+          <button class="nav-item" data-view="view-about" id="nav-about">
+            <span class="nav-label">About</span>
+          </button>
+
+          <button class="nav-item" data-view="view-contact" id="nav-contact">
+            <span class="nav-label">Contact</span>
+          </button>
+        </nav>
+
+        <div class="app-nav-right">
+          <div class="notif-dropdown" id="notif-dropdown">
+            <button type="button" class="btn-notif-bell" id="btn-notif-bell" title="Announcements &amp; Notifications" aria-label="Notifications" aria-expanded="false">
+              <span aria-hidden="true">🔔</span>
+              <span class="notif-badge" id="notif-unread-badge" style="display:none;">0</span>
+            </button>
+            <div class="notif-popover" id="notif-popover" role="region" aria-label="Admin Announcements">
+              <div class="notif-popover-head">
+                <strong>Notifications</strong>
+                <button type="button" class="btn-text" id="btn-notif-mark-read">Mark all read</button>
+              </div>
+              <div class="notif-popover-list" id="notif-list"></div>
+              <div class="notif-popover-foot">
+                <button type="button" class="btn-notif-more" id="btn-notif-more" disabled>More</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-header-call" id="btn-quick-ai-call">Call Settings</button>
+
+          <button type="button" class="btn-mode-toggle" id="btn-mode-toggle" title="Switch Day / Night Mode" aria-label="Toggle Day and Night Mode">
+            <span class="mode-icon" id="mode-toggle-icon">☾</span>
+            <span class="mode-label" id="mode-toggle-label">Night</span>
+          </button>
+
+          <button class="btn-nav-signout" id="btn-user-signout" title="Sign out">Sign out</button>
+          <button class="btn-mobile-menu" id="btn-mobile-menu" aria-label="Open menu">☰</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Context Utility Strip (Goal, Live Metrics, Focus Timer, Profile) -->
+    <div class="app-subbar">
+      <div class="app-subbar-inner">
+        <div class="subbar-left">
+          <button type="button" class="subbar-goal-chip" id="sidebar-goal-box" title="Edit learning goal">
+            <strong id="sidebar-goal-title">Full-Stack Development</strong>
+            <span id="sidebar-goal-meta">Beginner · 3 Mo · 2.0h/day</span>
+          </button>
+          <span class="subbar-divider">·</span>
+          <span class="breadcrumb-current" id="current-view-title">Home</span>
+        </div>
+
+        <div class="subbar-right">
+          <div class="subbar-metrics">
+            <span>Streak <strong id="sidebar-streak-val">4 Days</strong></span>
+            <span>Discipline <strong id="sidebar-discipline-val">88%</strong></span>
+            <span>Target <strong id="sidebar-target-val">2.0h / day</strong></span>
+          </div>
+
+          <div class="focus-timer-pill" id="focus-timer-pill" title="Focus timer">
+            <span class="timer-dot" id="timer-status-dot"></span>
+            <span class="timer-readout" id="timer-display">25:00</span>
+            <button class="timer-btn" id="btn-timer-toggle">Start</button>
+            <button class="timer-btn" id="btn-timer-reset" title="Reset">Reset</button>
+          </div>
+
+          <span class="date-badge" id="canvas-date-string">Wed, Dec 2</span>
+
+          <div class="subbar-user">
+            <div class="sidebar-avatar" id="user-initials">AD</div>
+            <div class="sidebar-user-info">
+              <span class="sidebar-username" id="user-full-name">Aditya</span>
+              <span class="sidebar-role" id="user-niche-label">Web Dev Learner</span>
+            </div>
+            <button class="btn-text" id="btn-open-onboarding" title="Edit profile and goal">Edit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================================================================
+         MAIN CONTENT
+         ================================================================== -->
+    <main class="main-canvas">
+      <div class="views-container">
+
+        <!-- ================================================================
+             01 TODAY
+             ================================================================ -->
+        <section class="view-section" id="view-today">
+
+          <div class="page-head">
+            <p class="eyebrow" id="today-greeting">Good evening, Aditya</p>
+            <h1 class="view-heading">Today's work</h1>
+          </div>
+
+          <div class="mentor-banner" id="mentor-banner-box">
+            <div class="mentor-banner-title">
+              <span class="note-label">Note from your mentor</span>
+              <span class="mentor-status-badge healthy" id="mentor-pacing-badge">On track</span>
+              <span class="mentor-mode-chip" id="mentor-adaptive-chip">Balanced load</span>
+            </div>
+            <p class="mentor-banner-text" id="mentor-advice-message">Loading…</p>
+            <div class="mentor-banner-actions" id="mentor-banner-actions">
+              <button class="btn-chip" id="btn-banner-sim-future">See where this leads</button>
+              <button class="btn-chip" id="btn-banner-adapt-light">Too much today? Lighten it</button>
+            </div>
+          </div>
+
+          <div class="today-layout">
+
+            <!-- Tasks -->
+            <div class="surface-card tasks-panel">
+              <div class="tasks-panel-top">
+                <div class="tasks-title-group">
+                  <h2 class="card-title">Tasks</h2>
+                  <span class="fraction-pill" id="task-completion-fraction">1 of 3 finished</span>
+                </div>
+                <div class="tasks-controls-right">
+                  <div class="filter-tabs" role="tablist">
+                    <button class="filter-tab active" data-filter="all">All</button>
+                    <button class="filter-tab" data-filter="pending">To do</button>
+                    <button class="filter-tab" data-filter="completed">Done</button>
+                    <button class="filter-tab" data-filter="skipped">Skipped</button>
+                  </div>
+                  <button class="btn-text" id="btn-generate-daily-tasks" title="Fill today with tasks from your current roadmap stage">Regenerate</button>
+                </div>
+              </div>
+
+              <div class="daily-progress-bar-wrap">
+                <div class="daily-progress-fill" id="daily-progress-fill" style="width: 33%"></div>
+              </div>
+
+              <div class="task-list" id="task-list-feed"></div>
+
+              <form class="quick-add-form" id="quick-add-task-form">
+                <input type="text" class="task-input-field" id="task-title-input" placeholder="Add a task — e.g. solve two sliding-window problems" required>
+                <select class="select-inline" id="task-tag-input" aria-label="Category">
+                  <option value="DSA">DSA</option>
+                  <option value="Concept">Concept</option>
+                  <option value="Practice" selected>Practice</option>
+                  <option value="Project">Project</option>
+                  <option value="Revision">Revision</option>
+                </select>
+                <select class="select-inline" id="task-diff-input" aria-label="Difficulty">
+                  <option value="Easy">Easy</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+                <input type="text" class="duration-input-field" id="task-duration-input" placeholder="45m">
+                <button type="submit" class="btn-primary-sm">Add</button>
+              </form>
+            </div>
+
+            <!-- Right column -->
+            <div class="today-aside">
+              <div class="surface-card consistency-card">
+                <div class="card-header-row">
+                  <h2 class="card-title">This week</h2>
+                  <span class="card-subtitle" id="weekly-consistency-sub">4-day streak</span>
+                </div>
+                <div class="days-grid" id="consistency-days-grid"></div>
+                <div class="consistency-legend">
+                  <span class="legend-item"><span class="legend-dot completed"></span>Studied</span>
+                  <span class="legend-item"><span class="legend-dot today"></span>Today</span>
+                  <span class="legend-item"><span class="legend-dot missed"></span>Missed</span>
+                </div>
+              </div>
+
+              <div class="surface-card mood-card">
+                <div class="card-header-row">
+                  <h2 class="card-title">How are you feeling?</h2>
+                  <span class="mood-active-label" id="active-mood-label">Focused</span>
+                </div>
+                <div class="mood-selector-grid" id="mood-selector-grid">
+                  <button class="mood-btn" data-mood="Energized">Sharp</button>
+                  <button class="mood-btn active" data-mood="Focused">Steady</button>
+                  <button class="mood-btn" data-mood="Neutral">Okay</button>
+                  <button class="mood-btn" data-mood="Tired">Tired</button>
+                  <button class="mood-btn" data-mood="Overwhelmed">Stressed</button>
+                </div>
+                <p class="card-footnote">Your answer helps decide how much work to give you tomorrow.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             02 ROADMAP
+             ================================================================ -->
+        <section class="view-section" id="view-roadmap">
+
+          <div class="page-head with-actions">
+            <div>
+              <p class="eyebrow">Roadmap</p>
+              <h1 class="view-heading">The plan, month by month</h1>
+              <p class="view-subheading" id="roadmap-track-label">Full-Stack Development · 3 months</p>
+            </div>
+            <div class="view-intro-actions">
+              <button class="btn-lime-sm" id="btn-open-add-course">+ Add Any Course</button>
+              <button class="btn-secondary-sm" id="btn-change-roadmap">Change goal</button>
+              <button class="btn-primary-sm" id="btn-regenerate-roadmap">Regenerate</button>
+            </div>
+          </div>
+
+          <!-- My Courses Library Switcher -->
+          <div class="surface-card courses-library-card">
+            <div class="card-header-row" style="margin-bottom:10px;">
+              <div>
+                <h2 class="card-title">My Courses</h2>
+                <p class="card-subtitle">Switch active course or add any custom course for AI roadmap generation</p>
+              </div>
+              <button class="btn-text" id="btn-add-course-inline">+ Add new course</button>
+            </div>
+            <div class="courses-pills-row" id="courses-switcher-strip"></div>
+          </div>
+
+          <div class="surface-card adaptive-control-card">
+            <div class="adaptive-header">
+              <div>
+                <h2 class="card-title">Daily load</h2>
+                <p class="card-subtitle" id="adaptive-status-desc">Comrade raises or lowers your workload based on what you finish, what you skip, and how you say you're feeling.</p>
+              </div>
+              <div class="adaptive-mode-buttons segmented">
+                <button class="mode-pill-btn" data-mode="recovery" id="btn-mode-recovery">Recovery <small>1 task</small></button>
+                <button class="mode-pill-btn active" data-mode="balanced" id="btn-mode-balanced">Balanced <small>3 tasks</small></button>
+                <button class="mode-pill-btn" data-mode="accelerated" id="btn-mode-accelerated">Stretch <small>4+ tasks</small></button>
+              </div>
+            </div>
+            <div class="adaptive-diff-bar" id="adaptive-diff-bar"></div>
+          </div>
+
+          <div class="surface-card roadmap-overall-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Overall</h2>
+                <p class="card-subtitle" id="roadmap-progress-summary">4 of 12 topics done</p>
+              </div>
+              <span class="big-percent" id="roadmap-percent-label">33%</span>
+            </div>
+            <div class="progress-track-lg">
+              <div class="progress-fill-lg" id="roadmap-progress-bar" style="width: 33%"></div>
+            </div>
+          </div>
+
+          <div class="roadmap-stages-feed" id="roadmap-stages-feed"></div>
+
+          <div class="surface-card">
+            <div class="card-header-row">
+              <h2 class="card-title">Changes to your plan</h2>
+            </div>
+            <div class="log-feed" id="adaptation-log-feed"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             03 FEASIBILITY
+             ================================================================ -->
+        <section class="view-section" id="view-feasibility">
+
+          <div class="page-head with-actions">
+            <div>
+              <p class="eyebrow">Feasibility</p>
+              <h1 class="view-heading">Is this goal realistic?</h1>
+              <p class="view-subheading">Move the sliders. Comrade compares the hours the goal needs with the hours you actually have.</p>
+            </div>
+            <button class="btn-secondary-sm" id="btn-open-wizard-from-feas">Full setup</button>
+          </div>
+
+          <div class="feasibility-grid">
+            <div class="surface-card">
+              <h2 class="card-title spaced">Your situation</h2>
+              <form id="feasibility-form" class="stacked-form">
+                <div class="form-group-item">
+                  <label for="feas-track">Goal</label>
+                  <select class="modal-select" id="feas-track">
+                    <option value="Full-Stack Development">Full-stack web development (~240 h)</option>
+                    <option value="DSA & Problem Solving">Data structures &amp; algorithms (~210 h)</option>
+                    <option value="Machine Learning">Machine learning with Python (~270 h)</option>
+                    <option value="Placement Preparation">Campus placement prep (~180 h)</option>
+                  </select>
+                </div>
+                <div class="form-group-item">
+                  <label for="feas-skill">Where you're starting from</label>
+                  <select class="modal-select" id="feas-skill">
+                    <option value="Beginner">Beginner — starting from the basics</option>
+                    <option value="Intermediate">Intermediate — know the basics, need structure</option>
+                    <option value="Advanced">Advanced — polishing for interviews</option>
+                  </select>
+                </div>
+                <div class="form-group-item">
+                  <label for="feas-hours">Time per day <strong class="mono-accent" id="feas-hours-readout">2.0 hrs / day</strong></label>
+                  <input type="range" class="range-slider" id="feas-hours" min="0.5" max="6" step="0.5" value="2">
+                  <div class="range-scale"><span>0.5h</span><span>2h</span><span>4h</span><span>6h</span></div>
+                </div>
+                <div class="form-group-item">
+                  <label for="feas-months">Deadline <strong class="mono-accent" id="feas-months-readout">3 Months</strong></label>
+                  <input type="range" class="range-slider" id="feas-months" min="1" max="12" step="1" value="3">
+                  <div class="range-scale"><span>1 mo</span><span>3 mo</span><span>6 mo</span><span>12 mo</span></div>
+                </div>
+              </form>
+            </div>
+
+            <div class="surface-card feasibility-result-card">
+              <div class="feas-verdict-top">
+                <div>
+                  <span class="card-subtitle">Verdict</span>
+                  <h3 class="feas-verdict-title" id="feas-verdict-title">Tight but achievable</h3>
+                </div>
+                <div class="feas-score-ring" id="feas-score-ring">
+                  <span id="feas-score-num">82%</span>
+                  <small>feasible</small>
+                </div>
+              </div>
+
+              <p class="feas-analysis-copy" id="feas-analysis-copy"></p>
+
+              <div class="feas-metrics-strip">
+                <div class="mini-metric">
+                  <span class="mini-label">Goal needs</span>
+                  <strong class="mini-val" id="feas-req-hours">240 hrs</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-label">You have</span>
+                  <strong class="mini-val" id="feas-cap-hours">180 hrs</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-label">Pace needed</span>
+                  <strong class="mini-val" id="feas-needed-daily">2.7h / day</strong>
+                </div>
+              </div>
+
+              <div class="feas-options-heading">Three ways forward</div>
+              <div class="feas-plan-cards" id="feas-plan-cards"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             04 BEHAVIOUR
+             ================================================================ -->
+        <section class="view-section" id="view-behavior">
+
+          <div class="page-head with-actions">
+            <div>
+              <p class="eyebrow">Behaviour</p>
+              <h1 class="view-heading">When Comrade steps in</h1>
+              <p class="view-subheading">It watches skipped tasks, gaps in activity, your mood and your discipline score — and escalates step by step.</p>
+            </div>
+            <span class="engine-live-pill">Watching</span>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="stat-tile">
+              <span class="stat-tile-label">Days missed in a row</span>
+              <div class="stat-tile-val" id="beh-missed-days">0 Days</div>
+              <div class="stat-tile-desc" id="beh-missed-sub">No gap right now</div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-tile-label">Drop-off risk</span>
+              <div class="stat-tile-val" id="beh-risk-level">Low (14%)</div>
+              <div class="stat-tile-desc">From skips, mood and streak</div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-tile-label">Mood today</span>
+              <div class="stat-tile-val" id="beh-mood-signal">Focused</div>
+              <div class="stat-tile-desc">From your check-in</div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-tile-label">Current response</span>
+              <div class="stat-tile-val" id="beh-active-tier">Tier 0 · Monitor</div>
+              <div class="stat-tile-desc">Rises with inactivity</div>
+            </div>
+          </div>
+
+          <div class="surface-card simulator-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Try it</h2>
+                <p class="card-subtitle">Pretend you've stopped studying for a few days and watch what happens.</p>
+              </div>
+              <button class="btn-text" id="btn-reset-inactivity">Reset</button>
+            </div>
+            <div class="sim-days-buttons">
+              <button class="sim-day-btn active" data-missed="0"><strong>Day 0</strong><span>Studying normally</span></button>
+              <button class="sim-day-btn" data-missed="1"><strong>1 day missed</strong><span>Notification</span></button>
+              <button class="sim-day-btn" data-missed="2"><strong>2 days missed</strong><span>AI call + retry</span></button>
+              <button class="sim-day-btn" data-missed="3"><strong>3 days missed</strong><span>Warning, lighter plan</span></button>
+              <button class="sim-day-btn danger" data-missed="5"><strong>5 days missed</strong><span>Partner is told</span></button>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <h2 class="card-title spaced">The rules</h2>
+            <ol class="escalation-ladder" id="escalation-ladder">
+              <li class="ladder-step" data-tier="1">
+                <div class="ladder-badge">Day 1</div>
+                <div class="ladder-content">
+                  <div class="ladder-title">Study notification</div>
+                  <div class="ladder-desc">Miss 1 day → Comrade sends a notification pointing at your shortest unfinished task.</div>
+                </div>
+                <span class="ladder-status" id="ladder-status-1">Standby</span>
+              </li>
+              <li class="ladder-step" data-tier="2">
+                <div class="ladder-badge">Day 2</div>
+                <div class="ladder-content">
+                  <div class="ladder-title">AI phone call → Auto reschedule → Parent opt-in</div>
+                  <div class="ladder-desc">Miss 2 consecutive days → AI calls your phone number. If you don't pick up, the call is rescheduled after some time. Still no answer (and opted in)? AI calls your parent or relative.</div>
+                </div>
+                <span class="ladder-status" id="ladder-status-2">Standby</span>
+              </li>
+              <li class="ladder-step" data-tier="3">
+                <div class="ladder-badge">Day 3</div>
+                <div class="ladder-content">
+                  <div class="ladder-title">A warning, and a lighter plan</div>
+                  <div class="ladder-desc">Daily work drops from three tasks to one so restarting is easy.</div>
+                </div>
+                <span class="ladder-status" id="ladder-status-3">Standby</span>
+              </li>
+              <li class="ladder-step" data-tier="5">
+                <div class="ladder-badge">Day 5</div>
+                <div class="ladder-content">
+                  <div class="ladder-title">Your partner hears about it</div>
+                  <div class="ladder-desc">The mentor, parent or friend you chose gets a short message.</div>
+                </div>
+                <span class="ladder-status" id="ladder-status-5">Standby</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="surface-card">
+            <h2 class="card-title spaced">Recent events</h2>
+            <div class="log-feed" id="behavior-log-feed"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             05 CALLS & ACCOUNTABILITY (MERGED CALL SETTINGS + PARENT/PARTNER)
+             ================================================================ -->
+        <section class="view-section" id="view-voice">
+
+          <div class="page-head">
+            <p class="eyebrow">Calls &amp; Accountability</p>
+            <h1 class="view-heading">Automatic calls &amp; parent opt-in</h1>
+            <p class="view-subheading">Miss 1 day for a notification. Miss 2 consecutive days and Comrade automatically calls your phone in your preferred language (Hindi, English, or any other). If you don't pick up, it reschedules automatically — and only calls or updates your parent/relative if you opt in.</p>
+          </div>
+
+          <div class="surface-card call-settings-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Call Language, Phone Number &amp; Parent Opt-In</h2>
+                <p class="card-subtitle">Choose your preferred AI call language. Rescheduling is automatic — and you can opt in or opt out of parent calls anytime.</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="badge-inline blue" id="voice-lang-pill">Language: English</span>
+                <span class="badge-inline emerald" id="voice-optin-status-pill">Parent Opt-In: ON</span>
+              </div>
+            </div>
+
+            <div class="call-flow-banner four-stage">
+              <div class="call-flow-stage">
+                <span class="call-flow-tag">Day 1 Missed</span>
+                <strong>Notification</strong>
+                <span class="call-flow-num">Gentle reminder</span>
+              </div>
+              <span class="call-flow-arrow" aria-hidden="true">→</span>
+              <div class="call-flow-stage">
+                <span class="call-flow-tag">Day 2 · Automatic Call</span>
+                <strong>AI Call to Student</strong>
+                <span class="call-flow-num" id="voice-flow-student-num">+91 98765 43210</span>
+              </div>
+              <span class="call-flow-arrow" aria-hidden="true">→</span>
+              <div class="call-flow-stage retry">
+                <span class="call-flow-tag">If Not Picked Up</span>
+                <strong>Auto-Rescheduled</strong>
+                <span class="call-flow-num" id="voice-flow-retry-label">Retried automatically later</span>
+              </div>
+              <span class="call-flow-arrow" aria-hidden="true">→</span>
+              <div class="call-flow-stage escalation" id="voice-flow-stage2-box">
+                <span class="call-flow-tag">Still Not Attending (Opt-In)</span>
+                <strong id="voice-flow-parent-label">AI Reminder to Parent / Relative</strong>
+                <span class="call-flow-num" id="voice-flow-parent-num">+91 98111 22334</span>
+              </div>
+            </div>
+
+            <form id="voice-call-settings-form" class="stacked-form">
+              <div class="form-row-2">
+                <div class="form-group-item">
+                  <label for="voice-student-phone">Your Phone Number (Automatic Day 2 Call)</label>
+                  <input type="tel" class="modal-input" id="voice-student-phone" value="+91 98765 43210" placeholder="+91 98765 43210" required>
+                </div>
+                <div class="form-group-item">
+                  <label for="voice-call-language">Preferred AI Call Language</label>
+                  <select class="modal-select" id="voice-call-language">
+                    <option value="English" selected>English</option>
+                    <option value="Hindi">Hindi (हिन्दी)</option>
+                    <option value="Hinglish">Hinglish (Hindi + English)</option>
+                    <option value="Marathi">Marathi (मराठी)</option>
+                    <option value="Tamil">Tamil (தமிழ்)</option>
+                    <option value="Telugu">Telugu (తెలుగు)</option>
+                    <option value="Bengali">Bengali (বাংলা)</option>
+                    <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+                    <option value="Other">Other Language…</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group-item" id="voice-call-language-other-wrap" style="display:none;">
+                <label for="voice-call-language-other">Specify Your Language</label>
+                <div class="lang-autocomplete-box">
+                  <input type="text" class="modal-input" id="voice-call-language-other" placeholder="Start typing a language (e.g. Spanish, Kannada, Punjabi…)" autocomplete="off">
+                  <div class="lang-suggest-menu" id="voice-lang-suggestions" role="listbox" aria-label="Language suggestions"></div>
+                </div>
+              </div>
+
+              <label class="optin-consent-box" for="voice-parent-optin">
+                <input type="checkbox" id="voice-parent-optin" checked>
+                <div>
+                  <strong>Opt in to Parent / Relative AI Calls (You can opt out anytime)</strong>
+                  <span>If you opt in, provide your parent or relative's phone number below. If you miss 2 consecutive days and aren't attending Comrade's calls, an AI-generated call will remind them that you aren't attending your study calls.</span>
+                </div>
+              </label>
+
+              <div class="parent-fields-wrap" id="voice-parent-fields-wrap">
+                <div class="form-row-3">
+                  <div class="form-group-item">
+                    <label for="voice-parent-phone">Parent / Relative Phone Number *</label>
+                    <input type="tel" class="modal-input" id="voice-parent-phone" value="+91 98111 22334" placeholder="+91 98111 22334" required>
+                  </div>
+                  <div class="form-group-item">
+                    <label for="voice-parent-name">Parent / Relative Name</label>
+                    <input type="text" class="modal-input" id="voice-parent-name" value="Rahul Kapoor" placeholder="e.g. Rajesh Sharma">
+                  </div>
+                  <div class="form-group-item">
+                    <label for="voice-parent-relation">Relationship</label>
+                    <select class="modal-select" id="voice-parent-relation">
+                      <option value="Parent" selected>Parent</option>
+                      <option value="Relative">Relative</option>
+                      <option value="Guardian">Guardian</option>
+                      <option value="Mentor">Mentor</option>
+                      <option value="Friend">Friend</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row-2 spaced-top">
+                  <div class="form-group-item">
+                    <label for="voice-parent-contact">Optional Email / WhatsApp (for Weekly Digest)</label>
+                    <input type="text" class="modal-input" id="voice-parent-contact" value="rahul.mentor@example.com" placeholder="Optional email or WhatsApp">
+                  </div>
+                  <div class="form-group-item" style="justify-content:flex-end;">
+                    <div class="channel-toggles" style="padding:8px 0;">
+                      <label class="toggle-inline"><input type="checkbox" id="voice-ch-whatsapp" checked><span>WhatsApp / SMS</span></label>
+                      <label class="toggle-inline"><input type="checkbox" id="voice-ch-email" checked><span>Email</span></label>
+                      <label class="toggle-inline"><input type="checkbox" id="voice-ch-weekly" checked><span>Weekly summary</span></label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="call-settings-actions">
+                <button type="submit" class="btn-primary-sm">Save Call Preferences</button>
+                <button type="button" class="btn-optout-sm" id="btn-optout-parent-call">Opt Out of Parent Calls</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-header-row">
+              <h2 class="card-title">Past Call History</h2>
+              <span class="fraction-pill" id="call-log-count">2 calls logged</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>When</th><th>Target</th><th>Trigger</th><th>Summary</th><th>Action / Status</th></tr>
+                </thead>
+                <tbody id="call-log-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             06 FUTURE SELF
+             ================================================================ -->
+        <section class="view-section" id="view-future">
+
+          <div class="page-head with-actions">
+            <div>
+              <p class="eyebrow">Future self</p>
+              <h1 class="view-heading">Where this habit takes you</h1>
+              <p class="view-subheading">A rough projection of your outcome if you keep studying at a given pace — and what slipping costs.</p>
+            </div>
+            <div class="view-intro-actions">
+              <button class="btn-secondary-sm" id="btn-sync-my-stats">Use my real numbers</button>
+              <button class="btn-text" id="btn-share-future">Copy summary</button>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="future-sliders-grid">
+              <div class="form-group-item">
+                <label for="sim-daily-hours">Hours a day <strong class="mono-accent" id="sim-hours-val">3.0 hrs / day</strong></label>
+                <input type="range" class="range-slider" id="sim-daily-hours" min="0.5" max="6" step="0.5" value="3">
+              </div>
+              <div class="form-group-item">
+                <label for="sim-consistency">Days you actually show up <strong class="mono-accent" id="sim-consistency-val">88%</strong></label>
+                <input type="range" class="range-slider" id="sim-consistency" min="20" max="100" step="2" value="88">
+              </div>
+              <div class="form-group-item">
+                <label for="sim-horizon">Looking ahead <strong class="mono-accent" id="sim-horizon-val">6 Months</strong></label>
+                <input type="range" class="range-slider" id="sim-horizon" min="3" max="12" step="1" value="6">
+              </div>
+            </div>
+          </div>
+
+          <div class="future-callout-banner" id="future-callout-banner"></div>
+
+          <div class="future-comparison-grid">
+            <div class="surface-card future-outcome-card primary">
+              <div class="future-card-badge good">If you keep this up</div>
+              <h3 class="future-card-title" id="future-headline">Job-ready full-stack engineer</h3>
+              <p class="future-card-sub" id="future-subline"></p>
+
+              <div class="future-kpi-grid">
+                <div class="future-kpi"><span class="mini-label">Goal reached in</span><strong class="future-kpi-val" id="future-eta-months">3.2 Months</strong></div>
+                <div class="future-kpi"><span class="mini-label">Projects built</span><strong class="future-kpi-val" id="future-projects-count">5</strong></div>
+                <div class="future-kpi"><span class="mini-label">Interview readiness</span><strong class="future-kpi-val" id="future-interview-score">89%</strong></div>
+                <div class="future-kpi"><span class="mini-label">Likely salary band</span><strong class="future-kpi-val" id="future-salary-range">₹8 – ₹14 LPA</strong></div>
+              </div>
+
+              <div class="future-readiness-bar-wrap">
+                <div class="readiness-label-row">
+                  <span>Readiness for hiring</span>
+                  <span id="future-readiness-tier">Strong shortlist candidate</span>
+                </div>
+                <div class="progress-track-lg">
+                  <div class="progress-fill-lg good" id="future-readiness-fill" style="width: 89%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="mini-label spaced-sm">Skills covered by month <span id="future-horizon-inline">6</span></div>
+                <div class="stage-modules-list" id="future-skills-list"></div>
+              </div>
+            </div>
+
+            <div class="surface-card future-outcome-card warning">
+              <div class="future-card-badge bad">If you slip to 40%</div>
+              <h3 class="future-card-title">Showing up two or three days a week</h3>
+              <p class="future-card-sub" id="future-slip-subline">Long gaps mean re-learning what you forgot, every time.</p>
+
+              <blockquote class="slip-warning-box" id="future-slip-quote"></blockquote>
+
+              <div class="future-kpi-grid">
+                <div class="future-kpi"><span class="mini-label">Goal reached in</span><strong class="future-kpi-val bad-text" id="future-slip-months">14.2 Months</strong></div>
+                <div class="future-kpi"><span class="mini-label">Projects built</span><strong class="future-kpi-val" id="future-slip-projects">1 Incomplete</strong></div>
+                <div class="future-kpi"><span class="mini-label">Interview readiness</span><strong class="future-kpi-val warn-text" id="future-slip-readiness">34%</strong></div>
+                <div class="future-kpi"><span class="mini-label">Likely salary band</span><strong class="future-kpi-val" id="future-slip-salary">₹3 – ₹5 LPA</strong></div>
+              </div>
+
+              <div class="slip-action-footer">
+                <span>The difference is mostly just showing up.</span>
+                <button class="btn-secondary-sm" id="btn-future-go-today">Back to today</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             07 PROGRESS
+             ================================================================ -->
+        <section class="view-section" id="view-analytics">
+
+          <div class="page-head with-actions">
+            <div>
+              <p class="eyebrow">Progress</p>
+              <h1 class="view-heading">The record so far</h1>
+              <p class="view-subheading">Tasks finished and skipped, hours logged, streak and discipline score.</p>
+            </div>
+            <button class="btn-secondary-sm" id="btn-export-report">Export JSON</button>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="stat-tile">
+              <span class="stat-tile-label">Finished</span>
+              <div class="stat-tile-val good-text" id="analytics-completed-val">8</div>
+              <div class="stat-tile-desc">tasks, all time</div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-tile-label">Skipped</span>
+              <div class="stat-tile-val bad-text" id="analytics-skipped-val">1</div>
+              <div class="stat-tile-desc">tasks, all time</div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-tile-label">Hours</span>
+              <div class="stat-tile-val" id="analytics-hours-val">6.5h</div>
+              <div class="stat-tile-desc" id="analytics-target-desc">Target: 2.0h / day</div>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-tile-label">Discipline</span>
+              <div class="stat-tile-val accent-text" id="analytics-discipline-val">88%</div>
+              <div class="stat-tile-desc" id="analytics-streak-desc">4 days in a row</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="surface-card">
+              <div class="card-header-row">
+                <div>
+                  <h2 class="card-title">Hours this week</h2>
+                  <p class="card-subtitle">Dashed line is your daily target</p>
+                </div>
+                <span class="fraction-pill" id="chart-weekly-total">11.5h this week</span>
+              </div>
+              <div class="svg-chart-box" id="chart-study-hours"></div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-header-row">
+                <h2 class="card-title">Finished vs skipped</h2>
+              </div>
+              <div class="donut-layout">
+                <div class="donut-wrap" id="chart-discipline-donut"></div>
+                <div class="donut-legend" id="chart-discipline-legend"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">Stored data</h2>
+                <p class="card-subtitle">What would be saved to the backend tables</p>
+              </div>
+              <span class="badge-inline">Saved locally</span>
+            </div>
+            <div class="schema-pills-grid" id="schema-summary-grid"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             09 PLANS
+             ================================================================ -->
+        <section class="view-section" id="view-plans">
+
+          <div class="page-head with-actions">
+            <div>
+              <p class="eyebrow">Plans</p>
+              <h1 class="view-heading">Free to start</h1>
+              <p class="view-subheading">The roadmap and tracking are free. The mentor that calls you is paid.</p>
+            </div>
+            <span class="fraction-pill" id="active-plan-indicator">Current plan: Pro</span>
+          </div>
+
+          <div class="pricing-grid">
+            <div class="surface-card pricing-card" id="plan-card-free">
+              <div class="pricing-tier">Free</div>
+              <div class="pricing-price">₹0 <span>/ month</span></div>
+              <p class="pricing-desc">Structure and tracking, for people who mostly keep themselves going.</p>
+              <ul class="pricing-features">
+                <li>Roadmap generated from your goal</li>
+                <li>Daily tasks</li>
+                <li>Progress, streaks and weekly view</li>
+                <li class="muted">Voice check-ins</li>
+                <li class="muted">Automatic plan adjustment</li>
+                <li class="muted">Partner alerts</li>
+              </ul>
+              <button class="btn-secondary-full" data-select-plan="Free">Switch to Free</button>
+            </div>
+
+            <div class="surface-card pricing-card featured" id="plan-card-pro">
+              <div class="pricing-tier">Pro</div>
+              <div class="pricing-price">₹299 <span>/ month</span></div>
+              <p class="pricing-desc">The full mentor. Student pricing between ₹199 and ₹499 depending on region.</p>
+              <ul class="pricing-features">
+                <li>Everything in Free</li>
+                <li>Goal feasibility check</li>
+                <li>Escalation from reminder to call to partner</li>
+                <li>Voice check-ins</li>
+                <li>Plan that adapts to how you're doing</li>
+                <li>Future-self projection and weekly coaching</li>
+              </ul>
+              <button class="btn-primary-full" data-select-plan="Pro">Current plan</button>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-header-row">
+              <h2 class="card-title">Coming later</h2>
+            </div>
+            <div class="future-features-grid">
+              <div class="roadmap-feature-tile"><div class="rf-title">Study partner</div><p>Work alongside an AI that answers doubts and reviews code as you go.</p></div>
+              <div class="roadmap-feature-tile"><div class="rf-title">Small groups</div><p>Five people on the same milestone, keeping each other honest.</p></div>
+              <div class="roadmap-feature-tile"><div class="rf-title">Interview practice</div><p>Mock technical and HR rounds based on what you've covered.</p></div>
+              <div class="roadmap-feature-tile"><div class="rf-title">Focus timer</div><p>Already here — it's in the top bar.</p></div>
+              <div class="roadmap-feature-tile"><div class="rf-title">Deeper analytics</div><p>When you focus best, and which topics you forget fastest.</p></div>
+              <div class="roadmap-feature-tile"><div class="rf-title">Leaderboard</div><p>Weekly consistency rankings within your group.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             00 HOME (Interactive Overview Hub)
+             ================================================================ -->
+        <section class="view-section active" id="view-home">
+
+          <div class="home-hero-card">
+            <div class="home-hero-left">
+              <span class="home-kicker">AI Study &amp; Accountability Mentor</span>
+              <h1 class="home-hero-title">Stay disciplined.<br>Finish what you <span>start.</span></h1>
+              <p class="home-hero-desc">
+                Welcome back to Comrade. Jump straight into today’s tasks, check your goal feasibility, configure your AI call language &amp; parent opt-in, or simulate your future career readiness.
+              </p>
+              <div class="home-hero-actions">
+                <button type="button" class="btn-lime-cta" id="btn-home-add-course">+ Add Any Course</button>
+                <button type="button" class="btn-outline-light" data-view-jump="view-today">Go to Today's Focus →</button>
+                <button type="button" class="btn-outline-light" data-view-jump="view-voice">AI Call Settings</button>
+              </div>
+            </div>
+            <div class="home-hero-stats">
+              <div class="home-stat-box">
+                <span class="home-stat-label">Active Track</span>
+                <strong id="home-track-val">Full-Stack Development</strong>
+              </div>
+              <div class="home-stat-box">
+                <span class="home-stat-label">Discipline Score</span>
+                <strong id="home-discipline-val" style="color:var(--lime);">88%</strong>
+              </div>
+              <div class="home-stat-box">
+                <span class="home-stat-label">Current Streak</span>
+                <strong id="home-streak-val">4 Days</strong>
+              </div>
+              <div class="home-stat-box">
+                <span class="home-stat-label">Pending Today</span>
+                <strong id="home-pending-val">2 Tasks</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-quick-head">
+            <h2 class="card-title">Explore Your Modules</h2>
+          </div>
+
+          <div class="home-modules-grid">
+            <button type="button" class="home-mod-card featured" data-view-jump="view-today">
+              <span class="hm-num">01</span>
+              <h3>Today's Focus</h3>
+              <p>Complete or skip daily tasks, check in your mood, and protect your weekly streak.</p>
+              <span class="hm-arrow">→</span>
+            </button>
+            <button type="button" class="home-mod-card" data-view-jump="view-roadmap">
+              <span class="hm-num">02</span>
+              <h3>Adaptive Roadmap</h3>
+              <p>Month-by-month milestones with Recovery, Balanced, and Stretch load scaling.</p>
+              <span class="hm-arrow">→</span>
+            </button>
+            <button type="button" class="home-mod-card" data-view-jump="view-feasibility">
+              <span class="hm-num">03</span>
+              <h3>Goal Feasibility</h3>
+              <p>Reality-check your deadline and daily hours before burnout sets in.</p>
+              <span class="hm-arrow">→</span>
+            </button>
+            <button type="button" class="home-mod-card" data-view-jump="view-behavior">
+              <span class="hm-num">04</span>
+              <h3>Behaviour Engine</h3>
+              <p>Simulate Day 1 → Day 5 inactivity and watch proactive escalations fire live.</p>
+              <span class="hm-arrow">→</span>
+            </button>
+            <button type="button" class="home-mod-card" data-view-jump="view-voice">
+              <span class="hm-num">05</span>
+              <h3>Calls &amp; Accountability</h3>
+              <p>Pick Hindi, English, or any language, opt in/out of parent reminder calls, and view call history.</p>
+              <span class="hm-arrow">→</span>
+            </button>
+            <button type="button" class="home-mod-card" data-view-jump="view-future">
+              <span class="hm-num">06</span>
+              <h3>Future Self Sim</h3>
+              <p>See your projected interview readiness, portfolio apps, and ₹ LPA salary range.</p>
+              <span class="hm-arrow">→</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             10 ABOUT COMRADE
+             ================================================================ -->
+        <section class="view-section" id="view-about">
+          <div class="page-head">
+            <p class="eyebrow">About Comrade</p>
+            <h1 class="view-heading">Built as a mentor, not another to-do list</h1>
+            <p class="view-subheading">Most learners don't lack free courses — they lose discipline after day four. Comrade actively intervenes before you quit.</p>
+          </div>
+
+          <div class="about-grid">
+            <div class="surface-card">
+              <h2 class="card-title spaced-sm">The Core Problem</h2>
+              <p class="about-copy">
+                Students start learning Web Development, DSA, or Machine Learning with strong intent, build ambitious plans, and silently drop off within a week. Passive apps send notifications that get swiped away.
+              </p>
+            </div>
+            <div class="surface-card about-pine-card">
+              <h2 class="card-title spaced-sm">The Comrade Solution</h2>
+              <p class="about-copy">
+                Comrade evaluates whether your goal is realistic upfront, generates an adaptive daily plan, monitors mood and skipped tasks, places proactive AI voice check-ins after 2 missed days, and alerts your accountability partner after 5 quiet days.
+              </p>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-header-row">
+              <h2 class="card-title">Planned Production Tech Stack</h2>
+              <span class="badge-inline">Architecture Roadmap</span>
+            </div>
+            <div class="schema-pills-grid">
+              <div class="schema-box">
+                <div class="schema-box-title">Frontend</div>
+                <div class="schema-box-val">React / Next.js · Tailwind CSS</div>
+              </div>
+              <div class="schema-box">
+                <div class="schema-box-title">Backend &amp; DB</div>
+                <div class="schema-box-val">Node.js (Express) / FastAPI · PostgreSQL</div>
+              </div>
+              <div class="schema-box">
+                <div class="schema-box-title">AI &amp; Voice</div>
+                <div class="schema-box-val">OpenAI / Gemini · Whisper · ElevenLabs · Twilio</div>
+              </div>
+              <div class="schema-box">
+                <div class="schema-box-title">Alerts &amp; Auth</div>
+                <div class="schema-box-val">Firebase Push · Role-Based Student/Admin</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             11 CONTACT & SUPPORT
+             ================================================================ -->
+        <section class="view-section" id="view-contact">
+          <div class="page-head">
+            <p class="eyebrow">Contact &amp; Support</p>
+            <h1 class="view-heading">Need help with your study plan?</h1>
+            <p class="view-subheading">Reach out to the Comrade mentor team, report a bug, or suggest a new technical learning track.</p>
+          </div>
+
+          <div class="contact-layout-grid">
+            <!-- Interactive Contact Form -->
+            <div class="surface-card">
+              <h2 class="card-title spaced">Send us a message</h2>
+              <form id="contact-support-form" class="stacked-form">
+                <div class="form-row-2">
+                  <div class="form-group-item">
+                    <label for="contact-name">Your Name</label>
+                    <input type="text" class="modal-input" id="contact-name" placeholder="Aditya Sharma" required>
+                  </div>
+                  <div class="form-group-item">
+                    <label for="contact-email">Email</label>
+                    <input type="email" class="modal-input" id="contact-email" placeholder="aditya@student.dev" required>
+                  </div>
+                </div>
+                <div class="form-group-item">
+                  <label for="contact-topic">Topic</label>
+                  <select class="modal-select" id="contact-topic">
+                    <option value="Roadmap Feedback">Roadmap / Curriculum Request</option>
+                    <option value="AI Voice Mentor">AI Voice Mentor Support</option>
+                    <option value="Accountability Partner">Accountability Partner Alerts</option>
+                    <option value="Billing & Plans">Student Pricing &amp; Pro Plan</option>
+                  </select>
+                </div>
+                <div class="form-group-item">
+                  <label for="contact-message">Message</label>
+                  <textarea class="modal-input contact-textarea" id="contact-message" rows="4" placeholder="Tell us how we can help you stay on track…" required></textarea>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn-primary-sm">Send Message →</button>
+                </div>
+              </form>
+              <div class="log-feed" id="contact-sent-log" style="margin-top:16px;"></div>
+            </div>
+
+            <!-- Support Info + Interactive FAQ Accordion -->
+            <div class="partner-right-stack">
+              <div class="surface-card about-pine-card">
+                <h2 class="card-title spaced-sm">Direct Channels</h2>
+                <div class="contact-info-list">
+                  <div><span>Mentor Desk</span><strong>support@comrade.ai</strong></div>
+                  <div><span>Response Time</span><strong>Under 4 hours (Mon – Sat)</strong></div>
+                  <div><span>Student Community</span><strong>Discord · Cohort Rooms</strong></div>
+                </div>
+              </div>
+
+              <div class="surface-card">
+                <h2 class="card-title spaced-sm">Quick FAQ</h2>
+                <div class="faq-list" id="faq-accordion">
+                  <div class="faq-item open">
+                    <button type="button" class="faq-q"><span>How does Comrade adapt during college exams?</span><span class="faq-plus">−</span></button>
+                    <div class="faq-a">Log your mood as Tired/Stressed or switch to Recovery Mode in Roadmap — daily workload automatically drops from 3 tasks to 1 light task so your streak stays safe.</div>
+                  </div>
+                  <div class="faq-item">
+                    <button type="button" class="faq-q"><span>When is my parent or relative contacted?</span><span class="faq-plus">+</span></button>
+                    <div class="faq-a">Only if you opted in and provided their phone number. If you miss 2 consecutive days and don't attend Comrade's calls, AI reminds them. You can opt out anytime in Workspace → Calls &amp; Accountability.</div>
+                  </div>
+                  <div class="faq-item">
+                    <button type="button" class="faq-q"><span>Can I change my learning track later?</span><span class="faq-plus">+</span></button>
+                    <div class="faq-a">Yes! Click your active track chip in the top utility strip or click Edit next to your profile to re-run the 4-step Onboarding &amp; Feasibility Wizard anytime.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ====================================================================
+       ONBOARDING WIZARD
+       ==================================================================== -->
+  <div class="modal-overlay" id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="wizard-heading">
+    <div class="modal-card modal-lg">
+      <div class="wizard-head">
+        <div class="wizard-head-row">
+          <div>
+            <p class="eyebrow">Setup</p>
+            <h3 class="modal-heading" id="wizard-heading">Let's set up your plan</h3>
+          </div>
+          <button class="btn-close-modal" id="btn-close-onboarding" aria-label="Close">&times;</button>
+        </div>
+        <div class="wizard-steps-bar" id="wizard-steps-bar">
+          <div class="wiz-step active" data-step="1"><span>1</span>You</div>
+          <div class="wiz-step" data-step="2"><span>2</span>Goal</div>
+          <div class="wiz-step" data-step="3"><span>3</span>Reality check</div>
+          <div class="wiz-step" data-step="4"><span>4</span>Partner</div>
+        </div>
+      </div>
+
+      <form id="onboarding-wizard-form" class="wizard-body">
+        <div class="wizard-panel active" data-panel="1">
+          <div class="form-row-2">
+            <div class="form-group-item">
+              <label for="wiz-name">Name</label>
+              <input type="text" class="modal-input" id="wiz-name" value="Aditya" required>
+            </div>
+            <div class="form-group-item">
+              <label for="wiz-email">Email</label>
+              <input type="email" class="modal-input" id="wiz-email" value="aditya@student.dev" required>
+            </div>
+          </div>
+          <div class="form-row-2 spaced-top">
+            <div class="form-group-item">
+              <label for="wiz-phone">Your Phone Number (Day 2 AI Calls)</label>
+              <input type="tel" class="modal-input" id="wiz-phone" value="+91 98765 43210" placeholder="+91 98765 43210">
+            </div>
+            <div class="form-group-item">
+              <label for="wiz-call-language">Preferred AI Call Language</label>
+              <select class="modal-select" id="wiz-call-language">
+                <option value="English" selected>English</option>
+                <option value="Hindi">Hindi (हिन्दी)</option>
+                <option value="Hinglish">Hinglish (Hindi + English)</option>
+                <option value="Marathi">Marathi (मराठी)</option>
+                <option value="Tamil">Tamil (தமிழ்)</option>
+                <option value="Telugu">Telugu (తెలుగు)</option>
+                <option value="Bengali">Bengali (বাংলা)</option>
+                <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+                <option value="Other">Other Language…</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group-item spaced-top" id="wiz-call-language-other-wrap" style="display:none;">
+            <label for="wiz-call-language-other">Specify Your Language</label>
+            <div class="lang-autocomplete-box">
+              <input type="text" class="modal-input" id="wiz-call-language-other" placeholder="Start typing a language (e.g. Spanish, Kannada, Punjabi…)" autocomplete="off">
+              <div class="lang-suggest-menu" id="wiz-lang-suggestions" role="listbox" aria-label="Language suggestions"></div>
+            </div>
+          </div>
+          <div class="form-group-item spaced-top">
+            <label>What are you learning?</label>
+            <div class="niche-cards-grid" id="wiz-niche-grid">
+              <button type="button" class="niche-card active" data-niche="Web Dev Learner"><strong>Web development</strong><span>Full-stack, React, APIs</span></button>
+              <button type="button" class="niche-card" data-niche="DSA Learner"><strong>DSA</strong><span>Algorithms and problem solving</span></button>
+              <button type="button" class="niche-card" data-niche="Placement Prep Student"><strong>Placements</strong><span>Core CS, aptitude, SQL</span></button>
+              <button type="button" class="niche-card" data-niche="AI / ML Student"><strong>Machine learning</strong><span>Python, data, PyTorch</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-panel" data-panel="2">
+          <div class="form-row-2">
+            <div class="form-group-item">
+              <label for="wiz-track">Goal</label>
+              <select class="modal-select" id="wiz-track">
+                <option value="Full-Stack Development">Full-stack web development</option>
+                <option value="DSA & Problem Solving">Data structures &amp; algorithms</option>
+                <option value="Machine Learning">Machine learning with Python</option>
+                <option value="Placement Preparation">Campus placement prep</option>
+              </select>
+            </div>
+            <div class="form-group-item">
+              <label for="wiz-skill">Current level</label>
+              <select class="modal-select" id="wiz-skill">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2 spaced-top">
+            <div class="form-group-item">
+              <label for="wiz-hours">Time per day</label>
+              <select class="modal-select" id="wiz-hours">
+                <option value="1.0">1 hour</option>
+                <option value="1.5">1.5 hours</option>
+                <option value="2.0" selected>2 hours</option>
+                <option value="3.0">3 hours</option>
+                <option value="4.0">4 hours</option>
+                <option value="5.0">5+ hours</option>
+              </select>
+            </div>
+            <div class="form-group-item">
+              <label for="wiz-months">Deadline</label>
+              <select class="modal-select" id="wiz-months">
+                <option value="1">1 month</option>
+                <option value="2">2 months</option>
+                <option value="3" selected>3 months</option>
+                <option value="4">4 months</option>
+                <option value="6">6 months</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-panel" data-panel="3">
+          <div class="wiz-feas-box" id="wiz-feas-box"></div>
+        </div>
+
+        <div class="wizard-panel" data-panel="4">
+          <p class="card-subtitle spaced-sm">Optional: Opt in if you'd like Comrade to call your parent or relative when you miss 2 days and aren't attending calls. You can opt out anytime later.</p>
+          <label class="optin-consent-box compact" for="wiz-parent-optin">
+            <input type="checkbox" id="wiz-parent-optin" checked>
+            <div>
+              <strong>Opt in to Parent / Relative Reminder Calls</strong>
+              <span>Requires their phone number below. You can turn this off anytime in Calls &amp; Accountability.</span>
+            </div>
+          </label>
+          <div class="parent-fields-wrap spaced-top" id="wiz-parent-fields-wrap">
+            <div class="form-row-2">
+              <div class="form-group-item">
+                <label for="wiz-partner-name">Parent / Relative Name</label>
+                <input type="text" class="modal-input" id="wiz-partner-name" value="Rahul Kapoor">
+              </div>
+              <div class="form-group-item">
+                <label for="wiz-partner-relation">Relationship</label>
+                <select class="modal-select" id="wiz-partner-relation">
+                  <option value="Parent" selected>Parent</option>
+                  <option value="Relative">Relative</option>
+                  <option value="Guardian">Guardian</option>
+                  <option value="Mentor">Mentor</option>
+                  <option value="Friend">Friend</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-2 spaced-top">
+              <div class="form-group-item">
+                <label for="wiz-partner-phone">Parent / Relative Phone *</label>
+                <input type="tel" class="modal-input" id="wiz-partner-phone" value="+91 98111 22334" placeholder="+91 98111 22334">
+              </div>
+              <div class="form-group-item">
+                <label for="wiz-partner-contact">Email or WhatsApp</label>
+                <input type="text" class="modal-input" id="wiz-partner-contact" value="rahul.mentor@example.com">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-footer-row">
+          <button type="button" class="btn-text" id="btn-wiz-prev" style="visibility: hidden;">← Back</button>
+          <div class="wizard-footer-right">
+            <button type="button" class="btn-primary-sm" id="btn-wiz-next">Next</button>
+            <button type="submit" class="btn-primary-sm" id="btn-wiz-finish" style="display: none;">Build my plan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       SKIP REASON
+       ==================================================================== -->
+  <div class="modal-overlay" id="skip-reason-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header-row">
+        <h3 class="modal-heading">Why skip this one?</h3>
+        <button class="btn-close-modal" id="btn-close-skip-modal" aria-label="Close">&times;</button>
+      </div>
+      <p class="card-subtitle spaced-sm">No judgement — this just helps plan tomorrow better.</p>
+      <div class="skip-reasons-list" id="skip-reasons-list">
+        <button class="skip-reason-btn" data-reason="Too difficult — need breakdown"><strong>It was too hard</strong><span>Break it into smaller steps</span></button>
+        <button class="skip-reason-btn" data-reason="Ran out of time today"><strong>Ran out of time</strong><span>Give me less tomorrow</span></button>
+        <button class="skip-reason-btn" data-reason="Low energy / burnout"><strong>I'm worn out</strong><span>Switch to recovery for a bit</span></button>
+        <button class="skip-reason-btn" data-reason="Got distracted"><strong>Got distracted</strong><span>Keep the plan, remind me</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       ADD ANY COURSE — AI SYLLABUS ANALYZER & ROADMAP GENERATOR MODAL
+       ==================================================================== -->
+  <div class="modal-overlay" id="add-course-modal" role="dialog" aria-modal="true" aria-labelledby="add-course-heading">
+    <div class="modal-card modal-lg">
+      <div class="wizard-head">
+        <div class="wizard-head-row">
+          <div>
+            <p class="eyebrow">AI Course Analyzer</p>
+            <h3 class="modal-heading" id="add-course-heading">Add Any Course to Study</h3>
+          </div>
+          <button class="btn-close-modal" id="btn-close-add-course" aria-label="Close">&times;</button>
+        </div>
+        <p class="card-subtitle" style="margin-top:4px;">
+          Enter any skill, exam, or course — optionally paste topics or upload a syllabus file. Comrade analyzes feasibility and builds your complete adaptive roadmap.
+        </p>
+      </div>
+
+      <div class="wizard-body">
+        <form id="add-course-form" class="stacked-form">
+          <div class="form-group-item">
+            <label for="ac-title">Course / Skill Name</label>
+            <input type="text" class="modal-input" id="ac-title" placeholder="e.g. Cybersecurity &amp; Ethical Hacking, Flutter Dev, UI/UX Design, GATE CSE..." required>
+            <div class="ac-example-chips">
+              <span>Quick try:</span>
+              <button type="button" class="ac-chip" data-ac-example="Cybersecurity & Ethical Hacking">Cybersecurity</button>
+              <button type="button" class="ac-chip" data-ac-example="Flutter Mobile App Development">Flutter Dev</button>
+              <button type="button" class="ac-chip" data-ac-example="Cloud Computing & AWS DevOps">AWS &amp; DevOps</button>
+              <button type="button" class="ac-chip" data-ac-example="UI/UX Product Design & Figma">UI/UX Design</button>
+              <button type="button" class="ac-chip" data-ac-example="Data Analytics (SQL, Python & PowerBI)">Data Analytics</button>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group-item">
+              <label for="ac-skill">Current Level</label>
+              <select class="modal-select" id="ac-skill">
+                <option value="Beginner" selected>Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+            <div class="form-group-item">
+              <label for="ac-hours">Daily Time</label>
+              <select class="modal-select" id="ac-hours">
+                <option value="1.0">1.0 hr / day</option>
+                <option value="1.5">1.5 hrs / day</option>
+                <option value="2.0" selected>2.0 hrs / day</option>
+                <option value="3.0">3.0 hrs / day</option>
+                <option value="4.0">4.0 hrs / day</option>
+                <option value="5.0">5.0+ hrs / day</option>
+              </select>
+            </div>
+            <div class="form-group-item">
+              <label for="ac-months">Target Deadline</label>
+              <select class="modal-select" id="ac-months">
+                <option value="1">1 Month</option>
+                <option value="2">2 Months</option>
+                <option value="3" selected>3 Months</option>
+                <option value="4">4 Months</option>
+                <option value="6">6 Months</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group-item">
+            <div class="ac-syllabus-label-row">
+              <label for="ac-syllabus">Syllabus / Topics (Optional — AI auto-generates if left blank)</label>
+              <label class="ac-upload-btn" for="ac-file-input">
+                Upload syllabus (.txt, .md, .csv)
+                <input type="file" id="ac-file-input" accept=".txt,.md,.csv,.json" hidden>
+              </label>
+            </div>
+            <textarea class="modal-input contact-textarea" id="ac-syllabus" rows="3" placeholder="Paste topics separated by new lines or commas (e.g. Networking Basics, Linux CLI, OWASP Top 10, Burp Suite, SQL Injection, CTF Labs)..."></textarea>
+            <span class="card-subtitle" id="ac-file-status"></span>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="submit" class="btn-primary-sm" id="btn-run-ai-analyze">Analyze &amp; Prepare AI Roadmap →</button>
+          </div>
+        </form>
+
+        <!-- AI Analysis Progress & Generated Roadmap Preview -->
+        <div class="ac-analysis-panel" id="ac-analysis-panel" style="display:none;">
+          <div class="ac-steps-progress" id="ac-steps-progress"></div>
+          <div class="ac-result-box" id="ac-result-box" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="auth.js?v=9"></script>
+  <script src="script.js?v=18"></script>
+</body>
+</html>
