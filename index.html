@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comrade — Discipline Study Made Simple</title>
+  <meta name="description" content="Comrade is an AI study mentor that analyzes any course, builds adaptive roadmaps, calls your phone after 2 missed days, and escalates to a parent or relative if you opt in.">
+  <link rel="icon" href="assets/comrade-mark.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css?v=2">
+</head>
+<body class="home-body">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="home-nav">
+    <div class="container home-nav-inner">
+      <div class="nav-left-group">
+        <a href="index.html" class="home-brand">
+          <img src="assets/comrade-mark.png" alt="Comrade Logo" class="home-brand-logo">
+          <span>COM<span class="home-brand-accent">RADE</span></span>
+        </a>
+
+        <nav class="home-nav-links" aria-label="Primary Navigation">
+          <a href="#top" class="active">Home</a>
+          <a href="#about">About</a>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">Calling Flow</a>
+        </nav>
+      </div>
+
+      <div class="nav-right-group">
+        <a href="#contact" class="nav-contact-link">Contact</a>
+        <a href="login.html" class="nav-login-link">Log in</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero-section" id="top">
+    <div class="hero-pine-ribbons" aria-hidden="true"><span></span><span></span><span></span></div>
+    <img src="assets/comrade-mark.png" alt="" aria-hidden="true" class="hero-watermark">
+
+    <div class="container hero-grid">
+
+      <!-- Left Editorial Column -->
+      <div class="hero-left">
+        <div class="hero-kicker">AI Study &amp; Accountability Mentor</div>
+
+        <h1 class="hero-title">
+          DISCIPLINE<br>
+          STUDY <em>MADE</em><br>
+          SIMPLE
+        </h1>
+
+        <p class="hero-desc">
+          Add any course or syllabus to generate a realistic AI roadmap, stay consistent with adaptive daily tasks, and receive an automatic AI phone call after 2 missed days — with optional parent or relative call escalation if you still don’t respond.
+        </p>
+
+        <div class="hero-actions">
+          <a href="login.html" class="btn-cream-solid">Log in to Comrade →</a>
+          <a href="#features" class="btn-dark-solid">Explore Features</a>
+        </div>
+      </div>
+
+      <!-- Right Column: Two Staggered Dark Pine App Mockups -->
+      <div class="hero-mockups">
+
+        <!-- Left Phone Frame (Interactive Course Preview) -->
+        <div class="phone-frame">
+          <div class="pf-topbar">
+            <span>‹</span>
+            <span class="pf-stat-chip"><span class="pf-dot"></span> 14d streak</span>
+          </div>
+
+          <div class="pf-heading">Add Any Course</div>
+
+          <div class="pf-tabs" id="mock-tabs">
+            <button type="button" class="pf-tab active" data-mtab="discover">Analyzer</button>
+            <button type="button" class="pf-tab" data-mtab="today">Today</button>
+            <button type="button" class="pf-tab" data-mtab="adaptive">Adaptive</button>
+          </div>
+
+          <form id="mock-analyze-form" style="display:flex;flex-direction:column;gap:9px;">
+            <div class="pf-input-box">
+              <input type="text" class="pf-input" id="mock-course-input" placeholder='Type any course (e.g. "Cybersecurity")' value="Full-Stack Development">
+              <span style="font-size:0.78rem;color:#7ea08f;">⌕</span>
+            </div>
+
+            <div class="pf-split-row">
+              <div class="pf-mini-field"><span>3 Months</span><span>📅</span></div>
+              <div class="pf-mini-field"><span>2h / d</span><span>⏱</span></div>
+            </div>
+
+            <button type="submit" class="pf-white-btn">Analyze Roadmap</button>
+          </form>
+
+          <div class="pf-live-result" id="mock-live-result"></div>
+
+          <div class="pf-section-label">Popular tracks</div>
+
+          <div class="pf-deals-grid">
+            <a href="login.html" class="pf-mini-card">
+              <div class="pf-mini-thumb">HTML · React · API</div>
+              <div class="pf-mini-meta">
+                <div><strong>Full-Stack</strong><span>3 Months</span></div>
+                <span class="pf-arrow-circle">→</span>
+              </div>
+            </a>
+            <a href="login.html" class="pf-mini-card">
+              <div class="pf-mini-thumb alt">Arrays · Trees · DP</div>
+              <div class="pf-mini-meta">
+                <div><strong>DSA Prep</strong><span>210 hrs</span></div>
+                <span class="pf-arrow-circle">→</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Staggered Phone Frame (2-Stage AI Phone Call Escalation Preview) -->
+        <div class="phone-frame phone-frame-right">
+          <div class="pf-topbar">
+            <span>‹</span>
+            <span>AI Call Guard</span>
+            <span>☰</span>
+          </div>
+
+          <div class="pf-select-pill">
+            <span id="mock-active-track">Full-Stack Development</span>
+            <span>▾</span>
+          </div>
+
+          <div class="pf-showcase-card">
+            <div class="pf-showcase-media">
+              <img src="assets/hero-mentor.jpg" alt="Comrade AI Mentor" class="pf-media-img">
+              <div class="pf-media-top">
+                <span class="pf-score-badge">● Day 2 Missed</span>
+                <span style="font-size:0.7rem;color:#d6f829;font-family:var(--mono);">Stage 1</span>
+              </div>
+            </div>
+            <div class="pf-showcase-body">
+              <div class="pf-showcase-sub">Hindi · English · Any Language</div>
+              <div class="pf-showcase-title">AI Mentor Phone Call</div>
+              <div class="pf-showcase-row">
+                <div><small>If missed</small><br><span style="font-size:0.7rem;color:#28b463;">Auto-reschedules retry</span></div>
+                <strong>Auto Dial</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="pf-showcase-card">
+            <div class="pf-showcase-media parent-card">
+              <div class="pf-media-top">
+                <span class="pf-score-badge">● Still Unanswered</span>
+                <span style="font-size:0.7rem;color:#f6ede4;font-family:var(--mono);">Opt-in</span>
+              </div>
+              <div style="position:relative;z-index:2;font-family:var(--mono);font-size:0.72rem;color:#d6f829;">
+                Calls Parent / Relative
+              </div>
+            </div>
+            <div class="pf-showcase-body">
+              <div class="pf-showcase-sub">After rescheduled retry · opt-in only</div>
+              <div class="pf-showcase-row" style="margin-top:4px;padding-top:6px;">
+                <small>Escalation</small>
+                <strong>Parent Call</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT THE PLATFORM -->
+  <section class="info-section alt-bg" id="about">
+    <div class="container">
+      <div class="section-eyebrow">01 · About Comrade</div>
+      <h2 class="section-heading">Why passive to-do apps fail — and how <em>Comrade</em> actually intervenes.</h2>
+      <p class="section-lead">
+        Most students start learning with motivation and quit after four days. Regular reminders get swiped away. Comrade actively calls you to bring you back on track.
+      </p>
+
+      <div class="about-split">
+        <article class="editorial-card">
+          <h3>The Consistency Problem</h3>
+          <p>
+            Learners pick unrealistic timelines, accumulate skipped tasks, feel overwhelmed by backlog guilt, and silently drop out. Passive notifications cannot break a two-day slump.
+          </p>
+        </article>
+
+        <article class="editorial-card highlight">
+          <h3>Multilingual AI Calling &amp; Parent Opt-In</h3>
+          <p>
+            Miss 1 day for a notification. Miss 2 consecutive days and Comrade automatically calls you in Hindi, English, or any language you prefer. Didn’t pick up? The call is automatically rescheduled — and if you opted in with your parent’s number (with opt-out anytime), an AI call reminds them you aren’t attending your calls.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORE FEATURES -->
+  <section class="info-section" id="features">
+    <div class="container">
+      <div class="section-eyebrow">02 · Platform Modules</div>
+      <h2 class="section-heading">Built to keep you <em>consistent</em> on any course you choose.</h2>
+
+      <div class="features-grid">
+        <article class="feature-tile">
+          <div class="feature-num">01 / ANY COURSE</div>
+          <h3>AI Course &amp; Syllabus Analyzer</h3>
+          <p>Add any skill, exam, or upload your syllabus file — Comrade evaluates the scope and structures a month-by-month roadmap automatically.</p>
+        </article>
+
+        <article class="feature-tile">
+          <div class="feature-num">02 / FEASIBILITY</div>
+          <h3>Goal Feasibility Engine</h3>
+          <p>Reality-checks your skill level, daily hours, and deadline upfront — recommending Realistic, Accelerated, or Reduced Scope plans.</p>
+        </article>
+
+        <article class="feature-tile">
+          <div class="feature-num">03 / ADAPTIVE LOAD</div>
+          <h3>Dynamic Daily Workload</h3>
+          <p>Drops daily work from 3 tasks to 1 focused recovery task during exams or low energy so your habit survives without burnout.</p>
+        </article>
+
+        <article class="feature-tile">
+          <div class="feature-num">04 / DAY 2 CALL &amp; LANGUAGE</div>
+          <h3>Automatic Call in Your Language</h3>
+          <p>Pick Hindi, English, or any other language. Miss 1 day for a notification; miss 2 days and Comrade calls automatically — rescheduling on its own if missed.</p>
+        </article>
+
+        <article class="feature-tile">
+          <div class="feature-num">05 / PARENT OPT-IN &amp; OPT-OUT</div>
+          <h3>Parent Reminder Call (Optional)</h3>
+          <p>Opt in with your parent’s number so AI reminds them if you aren’t attending your study calls. Full control — you can opt out anytime in the future.</p>
+        </article>
+
+        <article class="feature-tile">
+          <div class="feature-num">06 / PROJECTION</div>
+          <h3>Future Self Simulation</h3>
+          <p>Slide daily hours and consistency % to forecast your exact completion ETA, portfolio projects, interview readiness, and salary band.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALLING & SYSTEM FLOW -->
+  <section class="info-section alt-bg" id="how-it-works">
+    <div class="container">
+      <div class="section-eyebrow">03 · How Calling &amp; Accountability Work</div>
+      <h2 class="section-heading">From missed days to <em>immediate</em> recovery.</h2>
+
+      <div class="flow-grid">
+        <div class="flow-step">
+          <span>STEP 01 · DAY 1 MISSED</span>
+          <h4>Notification Sent</h4>
+          <p>Miss 1 study day and Comrade sends a gentle notification pointing to your shortest pending task.</p>
+        </div>
+        <div class="flow-step">
+          <span>STEP 02 · DAY 2 MISSED</span>
+          <h4>AI Calls in Your Language</h4>
+          <p>Miss 2 consecutive days and Comrade calls you automatically in Hindi, English, or your chosen language.</p>
+        </div>
+        <div class="flow-step">
+          <span>STEP 03 · NOT PICKED UP</span>
+          <h4>Auto-Rescheduled</h4>
+          <p>If you don’t pick up, Comrade automatically reschedules a follow-up call after some time.</p>
+        </div>
+        <div class="flow-step">
+          <span>STEP 04 · OPT-IN PARENT CALL</span>
+          <h4>Parent Reminder (Opt-Out Anytime)</h4>
+          <p>If you opted in with your parent’s number and still aren’t attending calls, AI reminds them — and you can opt out anytime.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA & FOOTER -->
+  <section class="cta-band" id="contact">
+    <div class="container">
+      <div class="cta-box">
+        <div>
+          <h2>Start building real <em>study discipline</em> today.</h2>
+          <p>Sign in to open your AI mentor workspace, add your first course, and configure your call preferences. Questions? Reach us at support@comrade.ai.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="login.html" class="btn-cream-solid">Log in to Comrade →</a>
+          <a href="admin-login.html" class="btn-dark-solid">Admin Portal</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="home-footer">
+    <div class="container footer-inner">
+      <span>© Comrade — AI Study &amp; Accountability Mentor</span>
+      <div class="footer-links">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="login.html">Student Login</a>
+        <a href="admin-login.html">Admin Login</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const form = document.getElementById('mock-analyze-form');
+      const input = document.getElementById('mock-course-input');
+      const out = document.getElementById('mock-live-result');
+      const activeTrack = document.getElementById('mock-active-track');
+
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = (input?.value || 'Your Course').trim();
+        if (activeTrack) activeTrack.textContent = name;
+        if (out) {
+          out.textContent = `✓ "${name}" analyzed · 91% feasible (3 mo @ 2h/d) — Log in to save roadmap.`;
+          out.classList.add('visible');
+        }
+      });
+
+      document.querySelectorAll('#mock-tabs .pf-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('#mock-tabs .pf-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const mode = tab.getAttribute('data-mtab');
+          if (out) {
+            if (mode === 'today') out.textContent = 'Today: 3 AI tasks queued · Day 2 Call Guard active.';
+            else if (mode === 'adaptive') out.textContent = 'Adaptive Guard: Scales 3 tasks → 1 task during exams.';
+            else out.textContent = 'Analyzer: Type any course above to preview feasibility.';
+            out.classList.add('visible');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
