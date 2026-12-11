@@ -1,0 +1,14 @@
+# Reference files, raw design assets, and local launcher shortcuts
+Gemini_Generated_Image*
+WhatsApp Image*
+*.docx
+*.bat
+*.url
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
